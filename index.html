@@ -685,7 +685,7 @@
                   <th>Concepto</th>
                   <th>Fecha</th>
                   <th>Estado</th>
-                  <th style="text-align:right;">Total</th>
+                  <th style="text-align:right;">Monto</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -707,6 +707,7 @@
               <thead>
                 <tr>
                   <th>Nombre</th>
+                  <th>Apodo</th>
                   <th>Tipo</th>
                   <th>Estado</th>
                   <th>Acción</th>
@@ -742,12 +743,18 @@
             <h2 class="card-title">Asistente IA (Gemini)</h2>
             <span class="badge">mc.configuracion</span>
           </div>
-          <div class="field">
-            <label>Gemini API Key</label>
-            <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." />
+          <div class="grid-2">
+            <div class="field">
+              <label>Gemini API Key</label>
+              <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." />
+            </div>
+            <div class="field">
+              <label>Modelo</label>
+              <input type="text" id="cfgGeminiModel" value="gemini-2.5-flash" placeholder="gemini-2.5-flash" />
+            </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-primary btn-sm" onclick="guardarGeminiKey()">Guardar clave</button>
+            <button class="btn-primary btn-sm" onclick="guardarGeminiKey()">Guardar configuración</button>
             <button class="btn-sm btn-ghost" onclick="toggleClaveGemini()">Mostrar / Ocultar</button>
           </div>
         </div>
@@ -799,6 +806,24 @@
           </select>
         </div>
       </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Comercio (opcional)</label>
+          <input type="text" id="gastoComercio" placeholder="Ej: Lider, Frontel" />
+        </div>
+        <div class="field">
+          <label>Tipo</label>
+          <select id="gastoTipo">
+            <option value="cuenta">Cuenta / Boleta</option>
+            <option value="gasto">Gasto directo</option>
+            <option value="aporte">Aporte hogar</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Nota (opcional)</label>
+        <input type="text" id="gastoNota" placeholder="Detalle extra..." />
+      </div>
       <div class="modal-foot">
         <button class="btn-ghost" onclick="cerrarModal('modalGasto')">Cancelar</button>
         <button class="btn-primary" onclick="guardarGasto()">Guardar</button>
@@ -819,22 +844,34 @@
       </div>
       <div class="grid-2">
         <div class="field">
-          <label>Monto (CLP)</label>
+          <label>Monto esperado (CLP)</label>
           <input type="number" id="ingresoMonto" placeholder="100000" />
         </div>
         <div class="field">
-          <label>Fecha</label>
+          <label>Fecha esperada</label>
           <input type="date" id="ingresoFecha" />
         </div>
       </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Tipo</label>
+          <select id="ingresoTipo">
+            <option value="pension">Pensión</option>
+            <option value="arriendo">Arriendo</option>
+            <option value="extra">Extra</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Estado</label>
+          <select id="ingresoEstado">
+            <option value="pendiente">Pendiente</option>
+            <option value="recibido">Recibido</option>
+          </select>
+        </div>
+      </div>
       <div class="field">
-        <label>Categoría</label>
-        <select id="ingresoCategoria">
-          <option value="Pensión">Pensión</option>
-          <option value="Arriendo Vehículo">Arriendo Vehículo</option>
-          <option value="Arriendo Propiedad">Arriendo Propiedad</option>
-          <option value="Ingreso Extra">Ingreso Extra</option>
-        </select>
+        <label>Nota (opcional)</label>
+        <input type="text" id="ingresoNota" placeholder="Ej: 22,37 UF, semanal jueves..." />
       </div>
       <div class="modal-foot">
         <button class="btn-ghost" onclick="cerrarModal('modalIngreso')">Cancelar</button>
@@ -864,9 +901,13 @@
           <input type="number" id="prestamoMonto" placeholder="50000" />
         </div>
         <div class="field">
-          <label>Fecha</label>
+          <label>Fecha entrega</label>
           <input type="date" id="prestamoFecha" />
         </div>
+      </div>
+      <div class="field">
+        <label>Nota (opcional)</label>
+        <input type="text" id="prestamoNota" placeholder="Ej: Paga a fin de mes" />
       </div>
       <div class="modal-foot">
         <button class="btn-ghost" onclick="cerrarModal('modalPrestamo')">Cancelar</button>
@@ -882,9 +923,15 @@
         <h3>Nueva Persona</h3>
         <button class="btn-sm btn-ghost" onclick="cerrarModal('modalPersona')">✕</button>
       </div>
-      <div class="field">
-        <label>Nombre</label>
-        <input type="text" id="personaNombre" placeholder="Ej: Menita, Mario, Javier, Pedro" />
+      <div class="grid-2">
+        <div class="field">
+          <label>Nombre</label>
+          <input type="text" id="personaNombre" placeholder="Ej: Filomena, Mario, Javier" />
+        </div>
+        <div class="field">
+          <label>Apodo (opcional)</label>
+          <input type="text" id="personaApodo" placeholder="Ej: Menita" />
+        </div>
       </div>
       <div class="field">
         <label>Tipo</label>
@@ -907,7 +954,7 @@
         <h3>Escanear Boleta / Comprobante con IA</h3>
         <button class="btn-sm btn-ghost" onclick="cerrarModal('modalIA')">✕</button>
       </div>
-      <p class="muted" style="margin-top:0;">Sube una foto de boleta o transferencia. Kullin la analiza con Gemini y la carga en tu lista para confirmar.</p>
+      <p class="muted" style="margin-top:0;">Sube una foto de boleta o transferencia. Kullin la analiza con Gemini y la carga para confirmar.</p>
       <div class="field">
         <label>Imagen(es)</label>
         <input type="file" id="iaFiles" accept="image/*" multiple />
@@ -941,7 +988,9 @@
       gastos: [],
       ingresos: [],
       prestamos: [],
+      configRowId: null,
       geminiKey: "",
+      geminiModel: "gemini-2.5-flash",
       subFiltroMov: "todos",
       iaDraft: []
     };
@@ -958,7 +1007,7 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(el._t);
-      el._t = setTimeout(() => { el.style.display = "none"; }, tipo === "err" ? 7500 : 4000);
+      el._t = setTimeout(() => { el.style.display = "none"; }, tipo === "err" ? 8000 : 4000);
     }
 
     function abrirModal(id) { document.getElementById(id).classList.add("open"); }
@@ -1044,11 +1093,11 @@
       document.getElementById("lblEspacioActivo").textContent = espActivo?.nombre || "Sin espacio";
 
       const [rPer, rGas, rIng, rPre, rCfg] = await Promise.all([
-        sb.from("personas").select("*").order("id", { ascending: true }),
-        sb.from("gastos").select("*").order("id", { ascending: false }),
-        sb.from("ingresos").select("*").order("id", { ascending: false }),
-        sb.from("prestamos").select("*").order("id", { ascending: false }),
-        sb.from("configuracion").select("*").limit(1)
+        sb.from("personas").select("*").eq("espacio_id", state.espacioId).order("creado_en", { ascending: true }),
+        sb.from("gastos").select("*").eq("espacio_id", state.espacioId).order("fecha", { ascending: false }),
+        sb.from("ingresos").select("*").eq("espacio_id", state.espacioId).order("fecha_esperada", { ascending: false }),
+        sb.from("prestamos").select("*").eq("espacio_id", state.espacioId).order("fecha_entrega", { ascending: false }),
+        sb.from("configuracion").select("*").eq("espacio_id", state.espacioId).limit(1)
       ]);
 
       if (rPer.error) alerta("personas: " + rPer.error.message, "err");
@@ -1064,8 +1113,13 @@
       else state.prestamos = rPre.data || [];
 
       if (!rCfg.error && rCfg.data && rCfg.data.length > 0) {
-        state.geminiKey = rCfg.data[0].gemini_api_key || rCfg.data[0].valor || "";
+        state.configRowId = rCfg.data[0].id;
+        state.geminiKey = rCfg.data[0].gemini_api_key || "";
+        state.geminiModel = rCfg.data[0].gemini_model || "gemini-2.5-flash";
         document.getElementById("cfgGeminiKey").value = state.geminiKey;
+        document.getElementById("cfgGeminiModel").value = state.geminiModel;
+      } else {
+        state.configRowId = null;
       }
 
       renderTodo();
@@ -1073,14 +1127,14 @@
 
     function cambiarEspacioActivo() {
       state.espacioId = document.getElementById("cfgEspacio").value;
-      const esp = state.espacios.find(e => String(e.id) === String(state.espacioId));
-      document.getElementById("lblEspacioActivo").textContent = esp?.nombre || "";
-      renderTodo();
+      cargarTodo();
     }
 
-    const fechaDe = (x) => String(x?.fecha || x?.fecha_entrega || x?.created_at || x?.creado_en || "").slice(0, 10);
-    const montoDe = (x) => Number(x?.monto_total ?? x?.monto_total_cobrar ?? x?.monto_original ?? x?.monto ?? 0);
-    const enMes = (x, mes) => !mes || fechaDe(x).slice(0, 7) === mes;
+    const fechaGasto = (g) => String(g?.fecha || g?.fecha_vencimiento || g?.creado_en || "").slice(0, 10);
+    const fechaIngreso = (i) => String(i?.fecha_esperada || i?.creado_en || "").slice(0, 10);
+    const fechaPrestamo = (p) => String(p?.fecha_entrega || p?.creado_en || "").slice(0, 10);
+
+    const enMes = (fechaStr, mes) => !mes || String(fechaStr || "").slice(0, 7) === mes;
 
     function renderTodo() {
       renderResumen();
@@ -1092,15 +1146,15 @@
     /* ---------- RENDER: RESUMEN ---------- */
     function renderResumen() {
       const mes = document.getElementById("filtroMes").value;
-      const ingresosMes = state.ingresos.filter(i => enMes(i, mes));
-      const gastosMes = state.gastos.filter(g => enMes(g, mes));
+      const ingresosMes = state.ingresos.filter(i => enMes(fechaIngreso(i), mes) || String(i.periodo_mes || "").trim() === mes);
+      const gastosMes = state.gastos.filter(g => enMes(fechaGasto(g), mes) || String(g.periodo_mes || "").trim() === mes);
 
-      const totalIng = ingresosMes.reduce((a, x) => a + montoDe(x), 0);
-      const totalGas = gastosMes.reduce((a, x) => a + montoDe(x), 0);
+      const totalIng = ingresosMes.reduce((a, x) => a + Number(x.monto_esperado || 0), 0);
+      const totalGas = gastosMes.reduce((a, x) => a + Number(x.monto_total || 0), 0);
       const balance = totalIng - totalGas;
 
       const prestamosActivos = state.prestamos.filter(p => String(p.estado || "activo").toLowerCase() === "activo");
-      const totalCobrar = prestamosActivos.reduce((a, p) => a + montoDe(p), 0);
+      const totalCobrar = prestamosActivos.reduce((a, p) => a + Number(p.monto_original || 0), 0);
 
       document.getElementById("kpiIngresos").textContent = clp(totalIng);
       document.getElementById("kpiIngresosSub").textContent = `${ingresosMes.length} registro(s)`;
@@ -1123,10 +1177,10 @@
         const porPersona = new Map();
         prestamosActivos.forEach(p => {
           const per = state.personas.find(x => x.id === p.persona_id);
-          const nombre = per?.nombre || `Persona #${p.persona_id ?? "?"}`;
+          const nombre = per?.apodo || per?.nombre || `Persona`;
           if (!porPersona.has(nombre)) porPersona.set(nombre, { total: 0, items: [] });
           const d = porPersona.get(nombre);
-          d.total += montoDe(p);
+          d.total += Number(p.monto_original || 0);
           d.items.push(p.concepto || "Préstamo");
         });
         cont.innerHTML = Array.from(porPersona.entries()).map(([nombre, d]) => `
@@ -1145,8 +1199,8 @@
 
       // Últimos movimientos
       const unificados = [
-        ...ingresosMes.map(i => ({ fecha: fechaDe(i), tipo: "Ingreso", concepto: i.concepto || "-", cat: i.categoria || "-", monto: montoDe(i) })),
-        ...gastosMes.map(g => ({ fecha: fechaDe(g), tipo: "Gasto", concepto: g.concepto || "-", cat: g.categoria || "-", monto: montoDe(g) }))
+        ...ingresosMes.map(i => ({ fecha: fechaIngreso(i), tipo: "Ingreso", concepto: i.concepto || "-", cat: i.tipo || "-", monto: Number(i.monto_esperado || 0) })),
+        ...gastosMes.map(g => ({ fecha: fechaGasto(g), tipo: "Gasto", concepto: g.concepto || "-", cat: g.categoria || g.tipo || "-", monto: Number(g.monto_total || 0) }))
       ].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 6);
 
       const tb = document.getElementById("tbodyUltimosMov");
@@ -1175,17 +1229,17 @@
       const items = [];
 
       if (state.subFiltroMov !== "ingresos") {
-        state.gastos.filter(g => enMes(g, mes)).forEach(g => items.push({
-          id: g.id, origen: "gastos", fecha: fechaDe(g),
-          concepto: g.concepto || "-", cat: g.categoria || "-",
-          estado: g.estado || "pendiente", monto: montoDe(g)
+        state.gastos.filter(g => enMes(fechaGasto(g), mes) || String(g.periodo_mes || "").trim() === mes).forEach(g => items.push({
+          id: g.id, origen: "gastos", fecha: fechaGasto(g),
+          concepto: g.concepto || "-", cat: g.categoria || g.tipo || "-",
+          estado: g.estado || "pendiente", monto: Number(g.monto_total || 0)
         }));
       }
       if (state.subFiltroMov !== "gastos") {
-        state.ingresos.filter(i => enMes(i, mes)).forEach(i => items.push({
-          id: i.id, origen: "ingresos", fecha: fechaDe(i),
-          concepto: i.concepto || "-", cat: i.categoria || "-",
-          estado: i.recibido ? "recibido" : "registrado", monto: montoDe(i)
+        state.ingresos.filter(i => enMes(fechaIngreso(i), mes) || String(i.periodo_mes || "").trim() === mes).forEach(i => items.push({
+          id: i.id, origen: "ingresos", fecha: fechaIngreso(i),
+          concepto: i.concepto || "-", cat: i.tipo || "-",
+          estado: i.estado || "pendiente", monto: Number(i.monto_esperado || 0)
         }));
       }
 
@@ -1228,11 +1282,11 @@
         const activo = String(p.estado || "activo").toLowerCase() === "activo";
         return `
           <tr>
-            <td style="font-weight:600;">${esc(per?.nombre || `#${p.persona_id}`)}</td>
+            <td style="font-weight:600;">${esc(per?.apodo || per?.nombre || "Persona")}</td>
             <td>${esc(p.concepto || "-")}</td>
-            <td class="muted">${esc(fechaDe(p))}</td>
+            <td class="muted">${esc(fechaPrestamo(p))}</td>
             <td><span class="badge ${activo ? "badge-amber" : "badge-green"}">${activo ? "Activo" : "Saldado"}</span></td>
-            <td style="text-align:right;font-weight:700;">${clp(montoDe(p))}</td>
+            <td style="text-align:right;font-weight:700;">${clp(p.monto_original)}</td>
             <td>
               <button class="btn-sm ${activo ? "btn-ok" : "btn-ghost"}" onclick="togglePrestamo('${p.id}', '${activo ? "saldado" : "activo"}')">${activo ? "Saldar" : "Reactivar"}</button>
               <button class="btn-sm btn-danger" onclick="eliminarRegistro('prestamos', '${p.id}')">X</button>
@@ -1252,13 +1306,14 @@
     function renderPersonas() {
       const tb = document.getElementById("tbodyPersonas");
       if (state.personas.length === 0) {
-        tb.innerHTML = `<tr><td colspan="4" class="empty-state">Sin personas creadas todavía.</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="5" class="empty-state">Sin personas creadas todavía.</td></tr>`;
         return;
       }
       tb.innerHTML = state.personas.map(p => `
         <tr>
           <td style="font-weight:600;">${esc(p.nombre)}</td>
-          <td><span class="badge ${p.es_externo || p.solo_prestamos ? "badge-copper" : ""}">${p.es_externo || p.solo_prestamos ? "Externo" : "Hogar"}</span></td>
+          <td class="muted">${esc(p.apodo || "-")}</td>
+          <td><span class="badge ${String(p.tipo || "").toLowerCase() === "externo" ? "badge-copper" : ""}">${esc(p.tipo || "hogar")}</span></td>
           <td><span class="badge ${p.activo === false ? "badge-red" : "badge-green"}">${p.activo === false ? "Inactivo" : "Activo"}</span></td>
           <td><button class="btn-sm btn-danger" onclick="eliminarRegistro('personas', '${p.id}')">X</button></td>
         </tr>
@@ -1277,20 +1332,30 @@
       const fecha = document.getElementById("gastoFecha").value;
       const categoria = document.getElementById("gastoCategoria").value;
       const estado = document.getElementById("gastoEstado").value;
+      const comercio = document.getElementById("gastoComercio").value.trim() || null;
+      const tipo = document.getElementById("gastoTipo").value;
+      const nota = document.getElementById("gastoNota").value.trim() || null;
       if (!concepto || !monto || !fecha) return alerta("Completa concepto, monto y fecha.", "err");
 
       const { error } = await sb.from("gastos").insert([{
         espacio_id: state.espacioId,
+        periodo_mes: fecha.slice(0, 7),
+        tipo,
         concepto,
-        monto_total: monto,
-        fecha,
         categoria,
-        estado
+        comercio,
+        monto_total: monto,
+        es_michi: categoria.toLowerCase().includes("michi"),
+        fecha,
+        estado,
+        nota
       }]);
       if (error) return alerta("Error guardando gasto: " + error.message, "err");
 
       document.getElementById("gastoConcepto").value = "";
       document.getElementById("gastoMonto").value = "";
+      document.getElementById("gastoComercio").value = "";
+      document.getElementById("gastoNota").value = "";
       cerrarModal("modalGasto");
       alerta("Gasto guardado.");
       await cargarTodo();
@@ -1303,22 +1368,28 @@
 
     async function guardarIngreso() {
       const concepto = document.getElementById("ingresoConcepto").value.trim();
-      const monto = Number(document.getElementById("ingresoMonto").value);
-      const fecha = document.getElementById("ingresoFecha").value;
-      const categoria = document.getElementById("ingresoCategoria").value;
-      if (!concepto || !monto || !fecha) return alerta("Completa concepto, monto y fecha.", "err");
+      const monto_esperado = Number(document.getElementById("ingresoMonto").value);
+      const fecha_esperada = document.getElementById("ingresoFecha").value;
+      const tipo = document.getElementById("ingresoTipo").value;
+      const estado = document.getElementById("ingresoEstado").value;
+      const nota = document.getElementById("ingresoNota").value.trim() || null;
+      if (!concepto || !monto_esperado || !fecha_esperada) return alerta("Completa concepto, monto y fecha.", "err");
 
       const { error } = await sb.from("ingresos").insert([{
         espacio_id: state.espacioId,
         concepto,
-        monto,
-        fecha,
-        categoria
+        periodo_mes: fecha_esperada.slice(0, 7),
+        tipo,
+        monto_esperado,
+        fecha_esperada,
+        estado,
+        nota
       }]);
       if (error) return alerta("Error guardando ingreso: " + error.message, "err");
 
       document.getElementById("ingresoConcepto").value = "";
       document.getElementById("ingresoMonto").value = "";
+      document.getElementById("ingresoNota").value = "";
       cerrarModal("modalIngreso");
       alerta("Ingreso guardado.");
       await cargarTodo();
@@ -1328,30 +1399,32 @@
       document.getElementById("prestamoFecha").value = hoyISO();
       document.getElementById("prestamoPersona").innerHTML = state.personas
         .filter(p => p.activo !== false)
-        .map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join("");
+        .map(p => `<option value="${p.id}">${esc(p.nombre)}${p.apodo ? ` (${esc(p.apodo)})` : ""}</option>`).join("");
       abrirModal("modalPrestamo");
     }
 
     async function guardarPrestamo() {
       const persona_id = document.getElementById("prestamoPersona").value;
       const concepto = document.getElementById("prestamoConcepto").value.trim();
-      const monto = Number(document.getElementById("prestamoMonto").value);
+      const monto_original = Number(document.getElementById("prestamoMonto").value);
       const fecha_entrega = document.getElementById("prestamoFecha").value;
-      if (!persona_id || !concepto || !monto) return alerta("Completa persona, concepto y monto.", "err");
+      const nota = document.getElementById("prestamoNota").value.trim() || null;
+      if (!persona_id || !concepto || !monto_original) return alerta("Completa persona, concepto y monto.", "err");
 
       const { error } = await sb.from("prestamos").insert([{
         espacio_id: state.espacioId,
         persona_id,
         concepto,
-        monto_original: monto,
-        monto_total_cobrar: monto,
         fecha_entrega,
-        estado: "activo"
+        monto_original,
+        estado: "activo",
+        nota
       }]);
       if (error) return alerta("Error guardando préstamo: " + error.message, "err");
 
       document.getElementById("prestamoConcepto").value = "";
       document.getElementById("prestamoMonto").value = "";
+      document.getElementById("prestamoNota").value = "";
       cerrarModal("modalPrestamo");
       alerta("Préstamo registrado.");
       await cargarTodo();
@@ -1361,18 +1434,21 @@
 
     async function guardarPersona() {
       const nombre = document.getElementById("personaNombre").value.trim();
-      const esExterno = document.getElementById("personaTipo").value === "externo";
+      const apodo = document.getElementById("personaApodo").value.trim() || null;
+      const tipo = document.getElementById("personaTipo").value;
       if (!nombre) return alerta("Ingresa un nombre.", "err");
 
       const { error } = await sb.from("personas").insert([{
         espacio_id: state.espacioId,
         nombre,
-        solo_prestamos: esExterno,
+        apodo,
+        tipo,
         activo: true
       }]);
       if (error) return alerta("Error guardando persona: " + error.message, "err");
 
       document.getElementById("personaNombre").value = "";
+      document.getElementById("personaApodo").value = "";
       cerrarModal("modalPersona");
       alerta(`${nombre} agregado.`);
       await cargarTodo();
@@ -1380,18 +1456,29 @@
 
     /* ---------- CONFIG GEMINI ---------- */
     async function guardarGeminiKey() {
-      const key = document.getElementById("cfgGeminiKey").value.trim();
-      state.geminiKey = key;
-      const { error } = await sb.from("configuracion").upsert([{
-        espacio_id: state.espacioId,
-        clave: "gemini_api_key",
-        gemini_api_key: key
-      }], { onConflict: "clave" });
-      if (error) {
-        alerta("No se pudo guardar en BD (" + error.message + "), quedó en memoria de esta sesión.", "err");
+      const gemini_api_key = document.getElementById("cfgGeminiKey").value.trim();
+      const gemini_model = document.getElementById("cfgGeminiModel").value.trim() || "gemini-2.5-flash";
+      state.geminiKey = gemini_api_key;
+      state.geminiModel = gemini_model;
+
+      let res;
+      if (state.configRowId) {
+        res = await sb.from("configuracion")
+          .update({ gemini_api_key, gemini_model, actualizado_en: new Date().toISOString() })
+          .eq("id", state.configRowId);
+      } else {
+        res = await sb.from("configuracion")
+          .insert([{ espacio_id: state.espacioId, gemini_api_key, gemini_model }])
+          .select("id")
+          .single();
+        if (!res.error && res.data?.id) state.configRowId = res.data.id;
+      }
+
+      if (res.error) {
+        alerta("Error guardando configuración: " + res.error.message, "err");
         return;
       }
-      alerta("Clave de Gemini guardada.");
+      alerta("Configuración guardada en mc.configuracion.");
     }
 
     function toggleClaveGemini() {
@@ -1417,6 +1504,7 @@
       const files = Array.from(document.getElementById("iaFiles").files || []);
       const nota = document.getElementById("iaNota").value.trim();
       const apiKey = (state.geminiKey || document.getElementById("cfgGeminiKey").value || "").trim();
+      const model = (state.geminiModel || document.getElementById("cfgGeminiModel").value || "gemini-2.5-flash").trim();
 
       if (!apiKey) return alerta("Configura tu Gemini API Key en la pestaña Config.", "err");
       if (files.length === 0 && !nota) return alerta("Sube al menos una imagen o escribe una nota.", "err");
@@ -1424,7 +1512,7 @@
       const status = document.getElementById("iaStatus");
       const btn = document.getElementById("btnAnalizarIA");
       btn.disabled = true;
-      status.textContent = "Analizando con Gemini...";
+      status.textContent = `Analizando con ${model}...`;
 
       try {
         const parts = [{
@@ -1436,7 +1524,7 @@ Nota del usuario: "${nota}"`
           parts.push({ inline_data: { mime_type: f.type || "image/jpeg", data: await toB64(f) } });
         }
 
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts }] })
@@ -1471,11 +1559,32 @@ Nota del usuario: "${nota}"`
     async function guardarItemIA(idx) {
       const it = state.iaDraft[idx];
       if (!it) return;
-      const tabla = it.tipo === "ingreso" ? "ingresos" : "gastos";
-      const payload = it.tipo === "ingreso"
-        ? { espacio_id: state.espacioId, concepto: it.concepto, monto: Number(it.monto), fecha: it.fecha || hoyISO(), categoria: it.categoria || "Ingreso Extra" }
-        : { espacio_id: state.espacioId, concepto: it.concepto, monto_total: Number(it.monto), fecha: it.fecha || hoyISO(), categoria: it.categoria || "Otros", estado: "pagado" };
+      const fecha = it.fecha || hoyISO();
+      const periodo_mes = fecha.slice(0, 7);
 
+      const payload = it.tipo === "ingreso"
+        ? {
+            espacio_id: state.espacioId,
+            concepto: it.concepto,
+            periodo_mes,
+            tipo: "extra",
+            monto_esperado: Number(it.monto),
+            fecha_esperada: fecha,
+            estado: "recibido"
+          }
+        : {
+            espacio_id: state.espacioId,
+            periodo_mes,
+            tipo: "gasto",
+            concepto: it.concepto,
+            categoria: it.categoria || "Otros",
+            monto_total: Number(it.monto),
+            es_michi: String(it.categoria || "").toLowerCase().includes("michi"),
+            fecha,
+            estado: "pagado"
+          };
+
+      const tabla = it.tipo === "ingreso" ? "ingresos" : "gastos";
       const { error } = await sb.from(tabla).insert([payload]);
       if (error) return alerta("Error guardando ítem IA: " + error.message, "err");
       alerta(`"${it.concepto}" guardado en ${tabla}.`);
