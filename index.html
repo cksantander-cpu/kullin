@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kullin · Bóveda Personal</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #0B0C0E;
+      --bg-card: #14161A;
+      --bg-elevated: #1B1E24;
+      --bg-input: #0F1115;
+      --border: #262A33;
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --copper: #D9824A;
+      --copper-hover: #C4713B;
+      --copper-soft: rgba(217, 130, 74, 0.14);
+      --green: #34D399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --red: #F87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --radius: 14px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- LOGIN ---------- */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, rgba(217, 130, 74, 0.08), transparent 50%), var(--bg-main);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .login-logo {
+      width: 84px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 18px;
+      border: 1px solid rgba(217, 130, 74, 0.35);
+      margin: 0 auto 14px;
+      display: block;
+    }
+
+    .login-card h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: 2px;
+      color: var(--copper);
+    }
+
+    .login-sub {
+      margin: 4px 0 22px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .field {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--copper);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #0B0C0E;
+    }
+
+    .btn-primary:hover { background: var(--copper-hover); }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--red);
+    }
+
+    .btn-ok {
+      background: var(--green-soft);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--green);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* ---------- HEADER & TABS ---------- */
+    header {
+      background: rgba(20, 22, 26, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid rgba(217, 130, 74, 0.4);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--copper);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions input[type="month"] {
+      width: auto;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      overflow-x: auto;
+    }
+
+    nav.tabs button {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 13px 16px;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      font-size: 0.88rem;
+    }
+
+    nav.tabs button.active {
+      color: var(--copper);
+      border-bottom-color: var(--copper);
+    }
+
+    /* ---------- LAYOUT ---------- */
+    main {
+      max-width: 1080px;
+      margin: 22px auto;
+      padding: 0 16px 84px;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .muted { color: var(--text-muted); font-size: 0.84rem; }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    .alert-err {
+      background: var(--red-soft);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: var(--red);
+    }
+
+    .alert-ok {
+      background: var(--green-soft);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--green);
+    }
+
+    /* ---------- KPIs ---------- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-copper { color: var(--copper); }
+    .text-amber { color: var(--amber); }
+
+    /* ---------- BADGES & PILLS ---------- */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+
+    .badge-copper {
+      background: var(--copper-soft);
+      border-color: rgba(217, 130, 74, 0.4);
+      color: var(--copper);
+    }
+
+    .badge-green {
+      background: var(--green-soft);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--green);
+    }
+
+    .badge-red {
+      background: var(--red-soft);
+      border-color: rgba(248, 113, 113, 0.4);
+      color: var(--red);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: var(--amber);
+    }
+
+    /* ---------- TABLES & FILTERS ---------- */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 7px;
+    }
+
+    .segmented button.active {
+      background: var(--copper-soft);
+      color: var(--copper);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 26px 12px;
+      font-size: 0.88rem;
+    }
+
+    /* ---------- DEUDOR ROW ---------- */
+    .debtor-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--copper);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .debtor-row:last-child { margin-bottom: 0; }
+
+    /* ---------- MODAL ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--copper);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* ---------- FLOATING AI BTN ---------- */
+    .fab-ia {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      background: var(--copper);
+      color: #0B0C0E;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 28px rgba(217, 130, 74, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <img src="logo.png" alt="Kullin" class="login-logo" onerror="this.style.display='none'" />
+      <h1>KULLIN</h1>
+      <div class="login-sub">Bóveda Personal</div>
+
+      <form onsubmit="iniciarSesion(event)">
+        <div class="field">
+          <label>Correo</label>
+          <input type="email" id="loginEmail" value="cksantander@gmail.com" required />
+        </div>
+        <div class="field">
+          <label>Contraseña</label>
+          <input type="password" id="loginPassword" placeholder="Tu contraseña de Supabase" required />
+        </div>
+        <button type="submit" id="btnLogin" class="btn-primary" style="width:100%;margin-top:4px;">Entrar a la bóveda</button>
+      </form>
+      <div id="loginError" class="alert alert-err" style="margin-top:12px;margin-bottom:0;text-align:left;"></div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="appView" style="display:none;">
+    <header>
+      <div class="brand">
+        <img src="logo.png" alt="Kullin" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">KULLIN</div>
+          <div class="brand-sub" id="lblEspacioActivo">Casa Temuco</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <input type="month" id="filtroMes" onchange="renderTodo()" />
+        <button class="btn-sm" onclick="abrirModalIA()">+ Escanear con IA</button>
+        <button class="btn-sm btn-ghost" onclick="cargarTodo()">Sincronizar</button>
+        <button class="btn-sm btn-ghost" onclick="cerrarSesion()">Salir</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="active" data-tab="tabResumen" onclick="cambiarTab(this)">Resumen</button>
+      <button data-tab="tabMovimientos" onclick="cambiarTab(this)">Movimientos</button>
+      <button data-tab="tabPrestamos" onclick="cambiarTab(this)">Préstamos</button>
+      <button data-tab="tabPersonas" onclick="cambiarTab(this)">Personas</button>
+      <button data-tab="tabConfig" onclick="cambiarTab(this)">Config</button>
+    </nav>
+
+    <main>
+      <div id="alertErr" class="alert alert-err"></div>
+      <div id="alertOk" class="alert alert-ok"></div>
+
+      <!-- 1. RESUMEN -->
+      <section id="tabResumen" class="tab-pane active">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Ingresos del mes</div>
+            <div class="kpi-value text-green" id="kpiIngresos">$0</div>
+            <div class="kpi-sub" id="kpiIngresosSub">0 registros</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Gastos del mes</div>
+            <div class="kpi-value text-red" id="kpiGastos">$0</div>
+            <div class="kpi-sub" id="kpiGastosSub">0 registros</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Balance neto</div>
+            <div class="kpi-value text-copper" id="kpiBalance">$0</div>
+            <div class="kpi-sub" id="kpiCajaSub">Ingresos − Gastos</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Por cobrar</div>
+            <div class="kpi-value text-amber" id="kpiPorCobrar">$0</div>
+            <div class="kpi-sub" id="kpiPorCobrarSub">0 deudores activos</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Deudores activos</h2>
+            <span class="badge badge-amber" id="badgeDeudores">0 pendientes</span>
+          </div>
+          <div id="listaDeudores"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Últimos movimientos del mes</h2>
+            <button class="btn-sm btn-ghost" onclick="irTab('tabMovimientos')">Ver todos</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Tipo</th>
+                  <th>Concepto</th>
+                  <th>Categoría</th>
+                  <th style="text-align:right;">Monto</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyUltimosMov"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MOVIMIENTOS -->
+      <section id="tabMovimientos" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <div class="segmented">
+              <button class="active" data-sub="todos" onclick="cambiarFiltroMov(this)">Todos</button>
+              <button data-sub="gastos" onclick="cambiarFiltroMov(this)">Gastos / Cuentas</button>
+              <button data-sub="ingresos" onclick="cambiarFiltroMov(this)">Ingresos</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-sm btn-ok" onclick="abrirModalIngreso()">+ Nuevo Ingreso</button>
+              <button class="btn-sm btn-primary" onclick="abrirModalGasto()">+ Nuevo Gasto</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Tipo</th>
+                  <th>Concepto</th>
+                  <th>Categoría</th>
+                  <th>Estado</th>
+                  <th style="text-align:right;">Monto</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMovimientos"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PRÉSTAMOS -->
+      <section id="tabPrestamos" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Préstamos</h2>
+            <button class="btn-sm btn-primary" onclick="abrirModalPrestamo()">+ Nuevo Préstamo</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Persona</th>
+                  <th>Concepto</th>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                  <th style="text-align:right;">Total</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPrestamos"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PERSONAS -->
+      <section id="tabPersonas" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Personas (Hogar y Externos)</h2>
+            <button class="btn-sm btn-primary" onclick="abrirModalPersona()">+ Nueva Persona</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Tipo</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPersonas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CONFIG -->
+      <section id="tabConfig" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Espacio y sesión</h2>
+            <span class="badge badge-copper">esquema mc</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Espacio activo</label>
+              <select id="cfgEspacio" onchange="cambiarEspacioActivo()"></select>
+            </div>
+            <div class="field">
+              <label>Usuario conectado</label>
+              <input type="text" id="cfgUsuarioEmail" readonly />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Asistente IA (Gemini)</h2>
+            <span class="badge">mc.configuracion</span>
+          </div>
+          <div class="field">
+            <label>Gemini API Key</label>
+            <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary btn-sm" onclick="guardarGeminiKey()">Guardar clave</button>
+            <button class="btn-sm btn-ghost" onclick="toggleClaveGemini()">Mostrar / Ocultar</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <button class="fab-ia" onclick="abrirModalIA()">Escanear IA</button>
+  </div>
+
+  <!-- MODAL: NUEVO GASTO -->
+  <div id="modalGasto" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Nuevo Gasto / Cuenta</h3>
+        <button class="btn-sm btn-ghost" onclick="cerrarModal('modalGasto')">✕</button>
+      </div>
+      <div class="field">
+        <label>Concepto</label>
+        <input type="text" id="gastoConcepto" placeholder="Ej: Luz Frontel, Supermercado Lider" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Monto (CLP)</label>
+          <input type="number" id="gastoMonto" placeholder="25000" />
+        </div>
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="gastoFecha" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Categoría</label>
+          <select id="gastoCategoria">
+            <option value="Cuentas Básicas">Cuentas Básicas</option>
+            <option value="Supermercado">Supermercado</option>
+            <option value="Gasto Michis">Gasto Michis</option>
+            <option value="Hogar y Mantención">Hogar y Mantención</option>
+            <option value="Transporte / Auto">Transporte / Auto</option>
+            <option value="Personal">Personal</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Estado</label>
+          <select id="gastoEstado">
+            <option value="pendiente">Pendiente</option>
+            <option value="pagado">Pagado</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" onclick="cerrarModal('modalGasto')">Cancelar</button>
+        <button class="btn-primary" onclick="guardarGasto()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO INGRESO -->
+  <div id="modalIngreso" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Nuevo Ingreso</h3>
+        <button class="btn-sm btn-ghost" onclick="cerrarModal('modalIngreso')">✕</button>
+      </div>
+      <div class="field">
+        <label>Concepto</label>
+        <input type="text" id="ingresoConcepto" placeholder="Ej: Pensión BICE Vida, Arriendo Grandland" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Monto (CLP)</label>
+          <input type="number" id="ingresoMonto" placeholder="100000" />
+        </div>
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="ingresoFecha" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <select id="ingresoCategoria">
+          <option value="Pensión">Pensión</option>
+          <option value="Arriendo Vehículo">Arriendo Vehículo</option>
+          <option value="Arriendo Propiedad">Arriendo Propiedad</option>
+          <option value="Ingreso Extra">Ingreso Extra</option>
+        </select>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" onclick="cerrarModal('modalIngreso')">Cancelar</button>
+        <button class="btn-primary" onclick="guardarIngreso()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO PRÉSTAMO -->
+  <div id="modalPrestamo" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Nuevo Préstamo</h3>
+        <button class="btn-sm btn-ghost" onclick="cerrarModal('modalPrestamo')">✕</button>
+      </div>
+      <div class="field">
+        <label>Persona</label>
+        <select id="prestamoPersona"></select>
+      </div>
+      <div class="field">
+        <label>Concepto</label>
+        <input type="text" id="prestamoConcepto" placeholder="Ej: Asado, transferencia, compra" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Monto (CLP)</label>
+          <input type="number" id="prestamoMonto" placeholder="50000" />
+        </div>
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="prestamoFecha" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" onclick="cerrarModal('modalPrestamo')">Cancelar</button>
+        <button class="btn-primary" onclick="guardarPrestamo()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVA PERSONA -->
+  <div id="modalPersona" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Nueva Persona</h3>
+        <button class="btn-sm btn-ghost" onclick="cerrarModal('modalPersona')">✕</button>
+      </div>
+      <div class="field">
+        <label>Nombre</label>
+        <input type="text" id="personaNombre" placeholder="Ej: Menita, Mario, Javier, Pedro" />
+      </div>
+      <div class="field">
+        <label>Tipo</label>
+        <select id="personaTipo">
+          <option value="hogar">Integrante del hogar</option>
+          <option value="externo">Externo (solo préstamos)</option>
+        </select>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" onclick="cerrarModal('modalPersona')">Cancelar</button>
+        <button class="btn-primary" onclick="guardarPersona()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ESCANEAR IA -->
+  <div id="modalIA" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Escanear Boleta / Comprobante con IA</h3>
+        <button class="btn-sm btn-ghost" onclick="cerrarModal('modalIA')">✕</button>
+      </div>
+      <p class="muted" style="margin-top:0;">Sube una foto de boleta o transferencia. Kullin la analiza con Gemini y la carga en tu lista para confirmar.</p>
+      <div class="field">
+        <label>Imagen(es)</label>
+        <input type="file" id="iaFiles" accept="image/*" multiple />
+      </div>
+      <div class="field">
+        <label>Nota opcional</label>
+        <input type="text" id="iaNota" placeholder="Ej: Comida de gata es mía" />
+      </div>
+      <div id="iaStatus" class="muted" style="margin-bottom:10px;"></div>
+      <div id="iaResultado"></div>
+      <div class="modal-foot">
+        <button class="btn-ghost" onclick="cerrarModal('modalIA')">Cerrar</button>
+        <button class="btn-primary" id="btnAnalizarIA" onclick="analizarConIA()">Analizar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://tnfalnmqbiotppnkjssf.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_KfCRY6GKnj9CIrPqt3kaMQ_DR3sfVBB";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      db: { schema: "mc" }
+    });
+
+    const state = {
+      user: null,
+      espacios: [],
+      espacioId: null,
+      personas: [],
+      gastos: [],
+      ingresos: [],
+      prestamos: [],
+      geminiKey: "",
+      subFiltroMov: "todos",
+      iaDraft: []
+    };
+
+    const clp = (n) => "$" + Math.round(Number(n || 0)).toLocaleString("es-CL");
+    const esc = (s) => String(s ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    const hoyISO = () => new Date().toISOString().slice(0, 10);
+
+    function alerta(msg, tipo = "ok") {
+      const el = document.getElementById(tipo === "err" ? "alertErr" : "alertOk");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, tipo === "err" ? 7500 : 4000);
+    }
+
+    function abrirModal(id) { document.getElementById(id).classList.add("open"); }
+    function cerrarModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function cambiarTab(btn) {
+      document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("main .tab-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    }
+
+    function irTab(tabId) {
+      const btn = document.querySelector(`nav.tabs button[data-tab="${tabId}"]`);
+      if (btn) cambiarTab(btn);
+    }
+
+    function cambiarFiltroMov(btn) {
+      document.querySelectorAll(".segmented button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.subFiltroMov = btn.dataset.sub;
+      renderMovimientos();
+    }
+
+    /* ---------- AUTH ---------- */
+    async function iniciarSesion(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("btnLogin");
+
+      btn.disabled = true;
+      btn.textContent = "Entrando...";
+      errBox.style.display = "none";
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = "Entrar a la bóveda";
+
+      if (error) {
+        errBox.textContent = error.message;
+        errBox.style.display = "block";
+        return;
+      }
+
+      state.user = data.user;
+      mostrarApp();
+      await cargarTodo();
+    }
+
+    async function cerrarSesion() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    function mostrarApp() {
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("appView").style.display = "block";
+      document.getElementById("cfgUsuarioEmail").value = state.user?.email || "";
+    }
+
+    /* ---------- CARGA DE DATOS (ESQUEMA mc) ---------- */
+    async function cargarTodo() {
+      const { data: espacios, error: errE } = await sb.from("espacios").select("*").eq("activo", true);
+      if (errE) {
+        alerta("Error leyendo mc.espacios: " + errE.message, "err");
+        return;
+      }
+
+      state.espacios = espacios || [];
+      if (!state.espacioId && state.espacios.length > 0) {
+        state.espacioId = state.espacios[0].id;
+      }
+
+      const selEsp = document.getElementById("cfgEspacio");
+      selEsp.innerHTML = state.espacios.map(e =>
+        `<option value="${e.id}" ${e.id === state.espacioId ? "selected" : ""}>${esc(e.nombre)}</option>`
+      ).join("");
+
+      const espActivo = state.espacios.find(e => e.id === state.espacioId);
+      document.getElementById("lblEspacioActivo").textContent = espActivo?.nombre || "Sin espacio";
+
+      const [rPer, rGas, rIng, rPre, rCfg] = await Promise.all([
+        sb.from("personas").select("*").order("id", { ascending: true }),
+        sb.from("gastos").select("*").order("id", { ascending: false }),
+        sb.from("ingresos").select("*").order("id", { ascending: false }),
+        sb.from("prestamos").select("*").order("id", { ascending: false }),
+        sb.from("configuracion").select("*").limit(1)
+      ]);
+
+      if (rPer.error) alerta("personas: " + rPer.error.message, "err");
+      else state.personas = rPer.data || [];
+
+      if (rGas.error) alerta("gastos: " + rGas.error.message, "err");
+      else state.gastos = rGas.data || [];
+
+      if (rIng.error) alerta("ingresos: " + rIng.error.message, "err");
+      else state.ingresos = rIng.data || [];
+
+      if (rPre.error) alerta("prestamos: " + rPre.error.message, "err");
+      else state.prestamos = rPre.data || [];
+
+      if (!rCfg.error && rCfg.data && rCfg.data.length > 0) {
+        state.geminiKey = rCfg.data[0].gemini_api_key || rCfg.data[0].valor || "";
+        document.getElementById("cfgGeminiKey").value = state.geminiKey;
+      }
+
+      renderTodo();
+    }
+
+    function cambiarEspacioActivo() {
+      state.espacioId = document.getElementById("cfgEspacio").value;
+      const esp = state.espacios.find(e => String(e.id) === String(state.espacioId));
+      document.getElementById("lblEspacioActivo").textContent = esp?.nombre || "";
+      renderTodo();
+    }
+
+    const fechaDe = (x) => String(x?.fecha || x?.fecha_entrega || x?.created_at || x?.creado_en || "").slice(0, 10);
+    const montoDe = (x) => Number(x?.monto_total ?? x?.monto_total_cobrar ?? x?.monto_original ?? x?.monto ?? 0);
+    const enMes = (x, mes) => !mes || fechaDe(x).slice(0, 7) === mes;
+
+    function renderTodo() {
+      renderResumen();
+      renderMovimientos();
+      renderPrestamos();
+      renderPersonas();
+    }
+
+    /* ---------- RENDER: RESUMEN ---------- */
+    function renderResumen() {
+      const mes = document.getElementById("filtroMes").value;
+      const ingresosMes = state.ingresos.filter(i => enMes(i, mes));
+      const gastosMes = state.gastos.filter(g => enMes(g, mes));
+
+      const totalIng = ingresosMes.reduce((a, x) => a + montoDe(x), 0);
+      const totalGas = gastosMes.reduce((a, x) => a + montoDe(x), 0);
+      const balance = totalIng - totalGas;
+
+      const prestamosActivos = state.prestamos.filter(p => String(p.estado || "activo").toLowerCase() === "activo");
+      const totalCobrar = prestamosActivos.reduce((a, p) => a + montoDe(p), 0);
+
+      document.getElementById("kpiIngresos").textContent = clp(totalIng);
+      document.getElementById("kpiIngresosSub").textContent = `${ingresosMes.length} registro(s)`;
+      document.getElementById("kpiGastos").textContent = clp(totalGas);
+      document.getElementById("kpiGastosSub").textContent = `${gastosMes.length} registro(s)`;
+
+      const kpiBal = document.getElementById("kpiBalance");
+      kpiBal.textContent = clp(balance);
+      kpiBal.className = "kpi-value " + (balance >= 0 ? "text-green" : "text-red");
+
+      document.getElementById("kpiPorCobrar").textContent = clp(totalCobrar);
+      document.getElementById("kpiPorCobrarSub").textContent = `${prestamosActivos.length} préstamo(s) activo(s)`;
+      document.getElementById("badgeDeudores").textContent = `${prestamosActivos.length} activo(s)`;
+
+      // Deudores
+      const cont = document.getElementById("listaDeudores");
+      if (prestamosActivos.length === 0) {
+        cont.innerHTML = `<div class="empty-state">Nadie te debe plata hoy. Todo al día.</div>`;
+      } else {
+        const porPersona = new Map();
+        prestamosActivos.forEach(p => {
+          const per = state.personas.find(x => x.id === p.persona_id);
+          const nombre = per?.nombre || `Persona #${p.persona_id ?? "?"}`;
+          if (!porPersona.has(nombre)) porPersona.set(nombre, { total: 0, items: [] });
+          const d = porPersona.get(nombre);
+          d.total += montoDe(p);
+          d.items.push(p.concepto || "Préstamo");
+        });
+        cont.innerHTML = Array.from(porPersona.entries()).map(([nombre, d]) => `
+          <div class="debtor-row">
+            <div>
+              <div style="font-weight:700;">${esc(nombre)}</div>
+              <div class="muted">${esc(d.items.join(", "))}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <strong class="text-amber" style="font-size:1.05rem;">${clp(d.total)}</strong>
+              <button class="btn-sm btn-ok" onclick="copiarWA('${esc(nombre)}', ${Math.round(d.total)}, '${encodeURIComponent(d.items.join(", "))}')">WhatsApp</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Últimos movimientos
+      const unificados = [
+        ...ingresosMes.map(i => ({ fecha: fechaDe(i), tipo: "Ingreso", concepto: i.concepto || "-", cat: i.categoria || "-", monto: montoDe(i) })),
+        ...gastosMes.map(g => ({ fecha: fechaDe(g), tipo: "Gasto", concepto: g.concepto || "-", cat: g.categoria || "-", monto: montoDe(g) }))
+      ].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 6);
+
+      const tb = document.getElementById("tbodyUltimosMov");
+      tb.innerHTML = unificados.length === 0
+        ? `<tr><td colspan="5" class="empty-state">Sin movimientos en este mes.</td></tr>`
+        : unificados.map(m => `
+          <tr>
+            <td class="muted">${esc(m.fecha)}</td>
+            <td><span class="badge ${m.tipo === "Ingreso" ? "badge-green" : "badge-red"}">${m.tipo}</span></td>
+            <td style="font-weight:600;">${esc(m.concepto)}</td>
+            <td class="muted">${esc(m.cat)}</td>
+            <td style="text-align:right;font-weight:700;" class="${m.tipo === "Ingreso" ? "text-green" : "text-red"}">${m.tipo === "Ingreso" ? "+" : "-"}${clp(m.monto)}</td>
+          </tr>
+        `).join("");
+    }
+
+    function copiarWA(nombre, total, detEnc) {
+      const det = decodeURIComponent(detEnc || "");
+      navigator.clipboard.writeText(`Hola ${nombre}, te paso el detalle pendiente:\n• ${det}\n*Total a transferir: ${clp(total)}*`);
+      alerta(`Resumen de ${nombre} copiado.`);
+    }
+
+    /* ---------- RENDER: MOVIMIENTOS ---------- */
+    function renderMovimientos() {
+      const mes = document.getElementById("filtroMes").value;
+      const items = [];
+
+      if (state.subFiltroMov !== "ingresos") {
+        state.gastos.filter(g => enMes(g, mes)).forEach(g => items.push({
+          id: g.id, origen: "gastos", fecha: fechaDe(g),
+          concepto: g.concepto || "-", cat: g.categoria || "-",
+          estado: g.estado || "pendiente", monto: montoDe(g)
+        }));
+      }
+      if (state.subFiltroMov !== "gastos") {
+        state.ingresos.filter(i => enMes(i, mes)).forEach(i => items.push({
+          id: i.id, origen: "ingresos", fecha: fechaDe(i),
+          concepto: i.concepto || "-", cat: i.categoria || "-",
+          estado: i.recibido ? "recibido" : "registrado", monto: montoDe(i)
+        }));
+      }
+
+      items.sort((a, b) => b.fecha.localeCompare(a.fecha));
+      const tb = document.getElementById("tbodyMovimientos");
+      tb.innerHTML = items.length === 0
+        ? `<tr><td colspan="7" class="empty-state">No hay movimientos para este filtro.</td></tr>`
+        : items.map(m => `
+          <tr>
+            <td class="muted">${esc(m.fecha)}</td>
+            <td><span class="badge ${m.origen === "ingresos" ? "badge-green" : "badge-red"}">${m.origen === "ingresos" ? "Ingreso" : "Gasto"}</span></td>
+            <td style="font-weight:600;">${esc(m.concepto)}</td>
+            <td class="muted">${esc(m.cat)}</td>
+            <td><span class="badge ${m.estado === "pagado" || m.estado === "recibido" ? "badge-green" : "badge-amber"}">${esc(m.estado)}</span></td>
+            <td style="text-align:right;font-weight:700;">${clp(m.monto)}</td>
+            <td style="text-align:right;">
+              <button class="btn-sm btn-danger" onclick="eliminarRegistro('${m.origen}', '${m.id}')">X</button>
+            </td>
+          </tr>
+        `).join("");
+    }
+
+    async function eliminarRegistro(tabla, id) {
+      if (!confirm("¿Eliminar este registro?")) return;
+      const { error } = await sb.from(tabla).delete().eq("id", id);
+      if (error) return alerta("Error eliminando: " + error.message, "err");
+      alerta("Registro eliminado.");
+      await cargarTodo();
+    }
+
+    /* ---------- RENDER: PRÉSTAMOS ---------- */
+    function renderPrestamos() {
+      const tb = document.getElementById("tbodyPrestamos");
+      if (state.prestamos.length === 0) {
+        tb.innerHTML = `<tr><td colspan="6" class="empty-state">Sin préstamos registrados.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = state.prestamos.map(p => {
+        const per = state.personas.find(x => x.id === p.persona_id);
+        const activo = String(p.estado || "activo").toLowerCase() === "activo";
+        return `
+          <tr>
+            <td style="font-weight:600;">${esc(per?.nombre || `#${p.persona_id}`)}</td>
+            <td>${esc(p.concepto || "-")}</td>
+            <td class="muted">${esc(fechaDe(p))}</td>
+            <td><span class="badge ${activo ? "badge-amber" : "badge-green"}">${activo ? "Activo" : "Saldado"}</span></td>
+            <td style="text-align:right;font-weight:700;">${clp(montoDe(p))}</td>
+            <td>
+              <button class="btn-sm ${activo ? "btn-ok" : "btn-ghost"}" onclick="togglePrestamo('${p.id}', '${activo ? "saldado" : "activo"}')">${activo ? "Saldar" : "Reactivar"}</button>
+              <button class="btn-sm btn-danger" onclick="eliminarRegistro('prestamos', '${p.id}')">X</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function togglePrestamo(id, nuevoEstado) {
+      const { error } = await sb.from("prestamos").update({ estado: nuevoEstado }).eq("id", id);
+      if (error) return alerta(error.message, "err");
+      await cargarTodo();
+    }
+
+    /* ---------- RENDER: PERSONAS ---------- */
+    function renderPersonas() {
+      const tb = document.getElementById("tbodyPersonas");
+      if (state.personas.length === 0) {
+        tb.innerHTML = `<tr><td colspan="4" class="empty-state">Sin personas creadas todavía.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = state.personas.map(p => `
+        <tr>
+          <td style="font-weight:600;">${esc(p.nombre)}</td>
+          <td><span class="badge ${p.es_externo || p.solo_prestamos ? "badge-copper" : ""}">${p.es_externo || p.solo_prestamos ? "Externo" : "Hogar"}</span></td>
+          <td><span class="badge ${p.activo === false ? "badge-red" : "badge-green"}">${p.activo === false ? "Inactivo" : "Activo"}</span></td>
+          <td><button class="btn-sm btn-danger" onclick="eliminarRegistro('personas', '${p.id}')">X</button></td>
+        </tr>
+      `).join("");
+    }
+
+    /* ---------- MODALES: GUARDAR ---------- */
+    function abrirModalGasto() {
+      document.getElementById("gastoFecha").value = hoyISO();
+      abrirModal("modalGasto");
+    }
+
+    async function guardarGasto() {
+      const concepto = document.getElementById("gastoConcepto").value.trim();
+      const monto = Number(document.getElementById("gastoMonto").value);
+      const fecha = document.getElementById("gastoFecha").value;
+      const categoria = document.getElementById("gastoCategoria").value;
+      const estado = document.getElementById("gastoEstado").value;
+      if (!concepto || !monto || !fecha) return alerta("Completa concepto, monto y fecha.", "err");
+
+      const { error } = await sb.from("gastos").insert([{
+        espacio_id: state.espacioId,
+        concepto,
+        monto_total: monto,
+        fecha,
+        categoria,
+        estado
+      }]);
+      if (error) return alerta("Error guardando gasto: " + error.message, "err");
+
+      document.getElementById("gastoConcepto").value = "";
+      document.getElementById("gastoMonto").value = "";
+      cerrarModal("modalGasto");
+      alerta("Gasto guardado.");
+      await cargarTodo();
+    }
+
+    function abrirModalIngreso() {
+      document.getElementById("ingresoFecha").value = hoyISO();
+      abrirModal("modalIngreso");
+    }
+
+    async function guardarIngreso() {
+      const concepto = document.getElementById("ingresoConcepto").value.trim();
+      const monto = Number(document.getElementById("ingresoMonto").value);
+      const fecha = document.getElementById("ingresoFecha").value;
+      const categoria = document.getElementById("ingresoCategoria").value;
+      if (!concepto || !monto || !fecha) return alerta("Completa concepto, monto y fecha.", "err");
+
+      const { error } = await sb.from("ingresos").insert([{
+        espacio_id: state.espacioId,
+        concepto,
+        monto,
+        fecha,
+        categoria
+      }]);
+      if (error) return alerta("Error guardando ingreso: " + error.message, "err");
+
+      document.getElementById("ingresoConcepto").value = "";
+      document.getElementById("ingresoMonto").value = "";
+      cerrarModal("modalIngreso");
+      alerta("Ingreso guardado.");
+      await cargarTodo();
+    }
+
+    function abrirModalPrestamo() {
+      document.getElementById("prestamoFecha").value = hoyISO();
+      document.getElementById("prestamoPersona").innerHTML = state.personas
+        .filter(p => p.activo !== false)
+        .map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join("");
+      abrirModal("modalPrestamo");
+    }
+
+    async function guardarPrestamo() {
+      const persona_id = document.getElementById("prestamoPersona").value;
+      const concepto = document.getElementById("prestamoConcepto").value.trim();
+      const monto = Number(document.getElementById("prestamoMonto").value);
+      const fecha_entrega = document.getElementById("prestamoFecha").value;
+      if (!persona_id || !concepto || !monto) return alerta("Completa persona, concepto y monto.", "err");
+
+      const { error } = await sb.from("prestamos").insert([{
+        espacio_id: state.espacioId,
+        persona_id,
+        concepto,
+        monto_original: monto,
+        monto_total_cobrar: monto,
+        fecha_entrega,
+        estado: "activo"
+      }]);
+      if (error) return alerta("Error guardando préstamo: " + error.message, "err");
+
+      document.getElementById("prestamoConcepto").value = "";
+      document.getElementById("prestamoMonto").value = "";
+      cerrarModal("modalPrestamo");
+      alerta("Préstamo registrado.");
+      await cargarTodo();
+    }
+
+    function abrirModalPersona() { abrirModal("modalPersona"); }
+
+    async function guardarPersona() {
+      const nombre = document.getElementById("personaNombre").value.trim();
+      const esExterno = document.getElementById("personaTipo").value === "externo";
+      if (!nombre) return alerta("Ingresa un nombre.", "err");
+
+      const { error } = await sb.from("personas").insert([{
+        espacio_id: state.espacioId,
+        nombre,
+        solo_prestamos: esExterno,
+        activo: true
+      }]);
+      if (error) return alerta("Error guardando persona: " + error.message, "err");
+
+      document.getElementById("personaNombre").value = "";
+      cerrarModal("modalPersona");
+      alerta(`${nombre} agregado.`);
+      await cargarTodo();
+    }
+
+    /* ---------- CONFIG GEMINI ---------- */
+    async function guardarGeminiKey() {
+      const key = document.getElementById("cfgGeminiKey").value.trim();
+      state.geminiKey = key;
+      const { error } = await sb.from("configuracion").upsert([{
+        espacio_id: state.espacioId,
+        clave: "gemini_api_key",
+        gemini_api_key: key
+      }], { onConflict: "clave" });
+      if (error) {
+        alerta("No se pudo guardar en BD (" + error.message + "), quedó en memoria de esta sesión.", "err");
+        return;
+      }
+      alerta("Clave de Gemini guardada.");
+    }
+
+    function toggleClaveGemini() {
+      const el = document.getElementById("cfgGeminiKey");
+      el.type = el.type === "password" ? "text" : "password";
+    }
+
+    /* ---------- MODAL IA ---------- */
+    function abrirModalIA() {
+      document.getElementById("iaStatus").textContent = "";
+      document.getElementById("iaResultado").innerHTML = "";
+      abrirModal("modalIA");
+    }
+
+    const toB64 = (file) => new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(",")[1]);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+
+    async function analizarConIA() {
+      const files = Array.from(document.getElementById("iaFiles").files || []);
+      const nota = document.getElementById("iaNota").value.trim();
+      const apiKey = (state.geminiKey || document.getElementById("cfgGeminiKey").value || "").trim();
+
+      if (!apiKey) return alerta("Configura tu Gemini API Key en la pestaña Config.", "err");
+      if (files.length === 0 && !nota) return alerta("Sube al menos una imagen o escribe una nota.", "err");
+
+      const status = document.getElementById("iaStatus");
+      const btn = document.getElementById("btnAnalizarIA");
+      btn.disabled = true;
+      status.textContent = "Analizando con Gemini...";
+
+      try {
+        const parts = [{
+          text: `Extrae movimientos financieros de esta boleta/comprobante en Chile en un arreglo JSON puro sin markdown:
+[{"tipo":"gasto|ingreso","concepto":"Nombre limpio","categoria":"Categoría","monto":10000,"fecha":"${hoyISO()}"}]
+Nota del usuario: "${nota}"`
+        }];
+        for (const f of files) {
+          parts.push({ inline_data: { mime_type: f.type || "image/jpeg", data: await toB64(f) } });
+        }
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        const json = await resp.json();
+        if (!resp.ok) throw new Error(json.error?.message || "Error Gemini");
+
+        const raw = (json.candidates?.[0]?.content?.parts?.[0]?.text || "[]").replace(/```json|```/gi, "").trim();
+        state.iaDraft = JSON.parse(raw);
+
+        document.getElementById("iaResultado").innerHTML = state.iaDraft.map((it, i) => `
+          <div class="debtor-row" style="margin-bottom:8px;">
+            <div>
+              <strong>${esc(it.concepto)}</strong>
+              <div class="muted">${esc(it.tipo)} · ${esc(it.categoria)} · ${esc(it.fecha)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong class="text-copper">${clp(it.monto)}</strong>
+              <button class="btn-sm btn-primary" onclick="guardarItemIA(${i})">Guardar</button>
+            </div>
+          </div>
+        `).join("") || `<div class="muted">No se detectaron ítems claros.</div>`;
+        status.textContent = `${state.iaDraft.length} ítem(s) detectado(s).`;
+      } catch (err) {
+        status.textContent = "";
+        alerta("Error IA: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function guardarItemIA(idx) {
+      const it = state.iaDraft[idx];
+      if (!it) return;
+      const tabla = it.tipo === "ingreso" ? "ingresos" : "gastos";
+      const payload = it.tipo === "ingreso"
+        ? { espacio_id: state.espacioId, concepto: it.concepto, monto: Number(it.monto), fecha: it.fecha || hoyISO(), categoria: it.categoria || "Ingreso Extra" }
+        : { espacio_id: state.espacioId, concepto: it.concepto, monto_total: Number(it.monto), fecha: it.fecha || hoyISO(), categoria: it.categoria || "Otros", estado: "pagado" };
+
+      const { error } = await sb.from(tabla).insert([payload]);
+      if (error) return alerta("Error guardando ítem IA: " + error.message, "err");
+      alerta(`"${it.concepto}" guardado en ${tabla}.`);
+      await cargarTodo();
+    }
+
+    /* ---------- BOOT ---------- */
+    (async function boot() {
+      document.getElementById("filtroMes").value = hoyISO().slice(0, 7);
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) {
+        state.user = data.session.user;
+        mostrarApp();
+        await cargarTodo();
+      }
+    })();
+  </script>
+</body>
+</html>
