@@ -104,8 +104,8 @@
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
+      padding: 9px 11px;
+      font-size: 0.9rem;
       outline: none;
       transition: border-color 0.15s ease;
     }
@@ -363,9 +363,7 @@
       color: var(--text-muted);
     }
 
-    .badge-click {
-      cursor: pointer;
-    }
+    .badge-click { cursor: pointer; }
     .badge-click:hover { opacity: 0.82; }
 
     .badge-copper {
@@ -390,6 +388,13 @@
       background: var(--amber-soft);
       border-color: rgba(251, 191, 36, 0.4);
       color: var(--amber);
+    }
+
+    .split-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
     }
 
     /* ---------- TABLES & FILTERS ---------- */
@@ -455,7 +460,7 @@
       font-size: 0.88rem;
     }
 
-    /* ---------- DEUDOR ROW ---------- */
+    /* ---------- DEUDOR / TC ROW ---------- */
     .debtor-card {
       padding: 14px;
       background: var(--bg-input);
@@ -486,6 +491,13 @@
       font-size: 0.82rem;
     }
 
+    .tc-cat-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
     /* ---------- MODAL ---------- */
     .modal-backdrop {
       position: fixed;
@@ -513,7 +525,7 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
-    .modal-wide { max-width: 720px; }
+    .modal-wide { max-width: 740px; }
 
     .modal-head {
       display: flex;
@@ -531,11 +543,23 @@
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     @media (max-width: 520px) {
       .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .grid-compact {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-3-compact {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.9fr;
+      gap: 8px;
     }
 
     .modal-foot {
@@ -577,13 +601,18 @@
       border: 1px solid var(--border);
       border-left: 3px solid var(--copper);
       border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
     }
 
     .ia-item.saved {
       border-left-color: var(--green);
-      opacity: 0.82;
+      opacity: 0.78;
+    }
+
+    .ia-item input, .ia-item select {
+      padding: 7px 9px;
+      font-size: 0.82rem;
     }
 
     /* ---------- FLOATING AI BTN ---------- */
@@ -649,6 +678,7 @@
     <nav class="tabs">
       <button class="active" data-tab="tabResumen" onclick="cambiarTab(this)">Resumen</button>
       <button data-tab="tabMovimientos" onclick="cambiarTab(this)">Movimientos</button>
+      <button data-tab="tabTarjetas" onclick="cambiarTab(this)">Tarjetas / TC</button>
       <button data-tab="tabPrestamos" onclick="cambiarTab(this)">Préstamos</button>
       <button data-tab="tabPersonas" onclick="cambiarTab(this)">Personas</button>
       <button data-tab="tabConfig" onclick="cambiarTab(this)">Config</button>
@@ -734,7 +764,7 @@
                 <tr>
                   <th>Fecha</th>
                   <th>Tipo</th>
-                  <th>Concepto</th>
+                  <th>Concepto / Reparto</th>
                   <th>Categoría</th>
                   <th>Estado</th>
                   <th style="text-align:right;">Monto</th>
@@ -747,7 +777,21 @@
         </div>
       </section>
 
-      <!-- 3. PRÉSTAMOS -->
+      <!-- 3. TARJETAS / TC -->
+      <section id="tabTarjetas" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Resúmenes de Tarjeta de Crédito</h2>
+              <div class="subnote">Cada cartola guardada con "1 solo ítem TC" aparece como una sola fila en Movimientos, con su desglose completo acá.</div>
+            </div>
+            <button class="btn-sm btn-primary" onclick="abrirModalIA()">+ Escanear cartola TC</button>
+          </div>
+          <div id="listaTarjetas"></div>
+        </div>
+      </section>
+
+      <!-- 4. PRÉSTAMOS -->
       <section id="tabPrestamos" class="tab-pane">
         <div class="card">
           <div class="card-header">
@@ -772,7 +816,7 @@
         </div>
       </section>
 
-      <!-- 4. PERSONAS -->
+      <!-- 5. PERSONAS -->
       <section id="tabPersonas" class="tab-pane">
         <div class="card">
           <div class="card-header">
@@ -786,6 +830,7 @@
                   <th>Nombre</th>
                   <th>Apodo</th>
                   <th>Tipo</th>
+                  <th style="text-align:right;">Te debe</th>
                   <th>Estado</th>
                   <th style="text-align:right;">Acciones</th>
                 </tr>
@@ -796,12 +841,12 @@
         </div>
       </section>
 
-      <!-- 5. CONFIG -->
+      <!-- 6. CONFIG -->
       <section id="tabConfig" class="tab-pane">
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Espacio y sesión</h2>
-            <span class="badge badge-copper">esquema mc · v04</span>
+            <span class="badge badge-copper">esquema mc · v05</span>
           </div>
           <div class="grid-2">
             <div class="field">
@@ -894,19 +939,26 @@
         <input type="text" id="gastoNota" placeholder="Detalle extra..." />
       </div>
 
+      <!-- Reparto nuevo -->
       <div id="bloqueReparto" class="split-box">
         <label class="split-check">
           <input type="checkbox" id="gastoRepartir" onchange="toggleReparto()" />
-          <strong>Repartir este gasto con otras personas (mc.gasto_repartos)</strong>
+          <strong>Repartir este gasto con otras personas</strong>
         </label>
         <div id="panelReparto" style="display:none;margin-top:10px;">
           <label class="split-check muted">
             <input type="checkbox" id="gastoIncluirme" checked onchange="actualizarPreviewReparto()" />
-            Incluirme a mí en la división (tu parte no genera deuda)
+            Incluirme a mí (tu parte no genera deuda; no te agregues también como persona)
           </label>
           <div id="splitPersonasLista" class="split-personas"></div>
           <div id="splitPreview" class="subnote" style="margin-top:8px;color:var(--copper);"></div>
         </div>
+      </div>
+
+      <!-- Repartos existentes al editar -->
+      <div id="bloqueRepartosEdit" class="split-box" style="display:none;">
+        <div class="subnote" style="margin-bottom:6px;color:var(--copper);font-weight:600;">Repartos guardados en esta cuenta</div>
+        <div id="listaRepartosEdit"></div>
       </div>
 
       <div class="modal-foot">
@@ -974,11 +1026,11 @@
     </div>
   </div>
 
-  <!-- MODAL: PRÉSTAMO -->
+  <!-- MODAL: PRÉSTAMO (NUEVO / EDITAR) -->
   <div id="modalPrestamo" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
-        <h3>Nuevo Préstamo</h3>
+        <h3 id="tituloModalPrestamo">Nuevo Préstamo</h3>
         <button class="btn-sm btn-ghost" onclick="cerrarModal('modalPrestamo')">✕</button>
       </div>
       <div class="field">
@@ -999,9 +1051,18 @@
           <input type="date" id="prestamoFecha" />
         </div>
       </div>
-      <div class="field">
-        <label>Nota (opcional)</label>
-        <input type="text" id="prestamoNota" placeholder="Ej: Paga a fin de mes" />
+      <div class="grid-2">
+        <div class="field">
+          <label>Estado</label>
+          <select id="prestamoEstado">
+            <option value="activo">Activo (pendiente)</option>
+            <option value="pagado">Pagado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nota (opcional)</label>
+          <input type="text" id="prestamoNota" placeholder="Ej: Paga a fin de mes" />
+        </div>
       </div>
       <div class="modal-foot">
         <button class="btn-ghost" onclick="cerrarModal('modalPrestamo')">Cancelar</button>
@@ -1045,23 +1106,24 @@
   <div id="modalIA" class="modal-backdrop">
     <div class="modal modal-wide">
       <div class="modal-head">
-        <h3>Escanear Boleta / Comprobante con IA</h3>
+        <h3>Escanear Boleta / Cartola TC con IA</h3>
         <button class="btn-sm btn-ghost" onclick="cerrarModal('modalIA')">✕</button>
       </div>
-      <p class="muted" style="margin-top:0;">Sube fotos o PDF. Ajusta categoría, monto o estado antes de guardar.</p>
+      <p class="muted" style="margin-top:0;">Descarta con <strong>X</strong> los abonos o filas que no quieras sumar. Si es una cartola de banco/TC, usa <strong>Guardar como 1 solo ítem TC</strong> para no ensuciar Movimientos.</p>
       <div class="field">
         <label>Imagen(es) o PDF</label>
         <input type="file" id="iaFiles" accept="image/*,application/pdf" multiple />
       </div>
       <div class="field">
         <label>Nota opcional</label>
-        <input type="text" id="iaNota" placeholder="Ej: no duplicar ítems repetidos, cuota TC..." />
+        <input type="text" id="iaNota" placeholder="Ej: cartola TC diciembre, no duplicar ítems repetidos..." />
       </div>
       <div id="iaStatus" class="muted" style="margin-bottom:10px;"></div>
       <div id="iaResultado"></div>
       <div class="modal-foot">
         <button class="btn-ghost" onclick="cerrarModal('modalIA')">Cerrar</button>
-        <button class="btn-ok" id="btnGuardarTodosIA" style="display:none;" onclick="guardarTodosIA()">Guardar todos</button>
+        <button class="btn-ok" id="btnGuardarTC" style="display:none;" onclick="guardarComoTC()">Guardar como 1 solo ítem TC</button>
+        <button class="btn-ghost" id="btnGuardarTodosIA" style="display:none;" onclick="guardarTodosIA()">Guardar sueltos</button>
         <button class="btn-primary" id="btnAnalizarIA" onclick="analizarConIA()">Analizar</button>
       </div>
     </div>
@@ -1070,6 +1132,7 @@
   <script>
     const SUPABASE_URL = "https://tnfalnmqbiotppnkjssf.supabase.co";
     const SUPABASE_KEY = "sb_publishable_KfCRY6GKnj9CIrPqt3kaMQ_DR3sfVBB";
+    const TC_MARKER = "[[TC_DETALLE]]";
 
     const CATEGORIAS_GASTO = [
       "Cuentas Básicas",
@@ -1078,6 +1141,7 @@
       "Hogar y Mantención",
       "Transporte / Auto",
       "Personal",
+      "Tarjeta de Crédito",
       "Otros"
     ];
 
@@ -1101,6 +1165,7 @@
       iaDraft: [],
       editGastoId: null,
       editIngresoId: null,
+      editPrestamoId: null,
       editPersonaId: null
     };
 
@@ -1122,8 +1187,20 @@
       if (c.includes("super") || c.includes("alimento") || c.includes("comida")) return "Supermercado";
       if (c.includes("cuenta") || c.includes("luz") || c.includes("agua") || c.includes("internet") || c.includes("gas")) return "Cuentas Básicas";
       if (c.includes("hogar") || c.includes("casa") || c.includes("mantenc")) return "Hogar y Mantención";
+      if (c.includes("tarjeta") || c.includes("credito")) return "Tarjeta de Crédito";
       if (c.includes("person") || c.includes("vestuario") || c.includes("ropa") || c.includes("tecno") || c.includes("cuidado")) return "Personal";
       return "Otros";
+    }
+
+    function parseNotaTC(nota) {
+      if (!nota || !String(nota).includes(TC_MARKER)) return null;
+      try {
+        const jsonStr = String(nota).split(TC_MARKER)[1].trim();
+        const items = JSON.parse(jsonStr);
+        return Array.isArray(items) ? items : null;
+      } catch {
+        return null;
+      }
     }
 
     function alerta(msg, tipo = "ok") {
@@ -1262,10 +1339,25 @@
     const fechaIngreso = (i) => String(i?.fecha_esperada || i?.creado_en || "").slice(0, 10);
     const fechaPrestamo = (p) => String(p?.fecha_entrega || p?.creado_en || "").slice(0, 10);
     const enMes = (fechaStr, mes) => !mes || String(fechaStr || "").slice(0, 7) === mes;
+    const nombrePersona = (id) => {
+      const p = state.personas.find(x => x.id === id);
+      return p?.apodo || p?.nombre || "Persona";
+    };
+
+    function deudaPorPersona(personaId) {
+      const pre = state.prestamos
+        .filter(p => p.persona_id === personaId && String(p.estado || "activo").toLowerCase() === "activo")
+        .reduce((a, p) => a + Number(p.monto_original || 0), 0);
+      const rep = state.repartos
+        .filter(r => r.persona_id === personaId && String(r.estado || "pendiente").toLowerCase() === "pendiente")
+        .reduce((a, r) => a + Number(r.monto_asignado || 0), 0);
+      return pre + rep;
+    }
 
     function renderTodo() {
       renderResumen();
       renderMovimientos();
+      renderTarjetas();
       renderPrestamos();
       renderPersonas();
     }
@@ -1303,16 +1395,13 @@
       document.getElementById("kpiPorCobrarSub").textContent = `${totalItemsCobro} ítem(s) pendiente(s)`;
       document.getElementById("badgeDeudores").textContent = `${totalItemsCobro} pendiente(s)`;
 
-      // Deudores activos (préstamos + repartos de cuentas)
       const cont = document.getElementById("listaDeudores");
       if (totalItemsCobro === 0) {
         cont.innerHTML = `<div class="empty-state">Nadie te debe plata hoy. Todo al día.</div>`;
       } else {
         const porPersona = new Map();
         const addDeuda = (personaId, entry) => {
-          const per = state.personas.find(x => x.id === personaId);
-          const nombre = per?.apodo || per?.nombre || "Persona";
-          if (!porPersona.has(personaId)) porPersona.set(personaId, { nombre, total: 0, items: [] });
+          if (!porPersona.has(personaId)) porPersona.set(personaId, { nombre: nombrePersona(personaId), total: 0, items: [] });
           const d = porPersona.get(personaId);
           d.total += entry.monto;
           d.items.push(entry);
@@ -1322,8 +1411,7 @@
           tabla: "prestamos",
           id: p.id,
           label: `Préstamo: ${p.concepto || "-"}`,
-          monto: Number(p.monto_original || 0),
-          nuevoEstado: "pagado"
+          monto: Number(p.monto_original || 0)
         }));
 
         repartosPend.forEach(r => {
@@ -1332,13 +1420,12 @@
             tabla: "gasto_repartos",
             id: r.id,
             label: `Cuenta: ${g?.concepto || "Gasto compartido"}`,
-            monto: Number(r.monto_asignado || 0),
-            nuevoEstado: "pagado"
+            monto: Number(r.monto_asignado || 0)
           });
         });
 
         cont.innerHTML = Array.from(porPersona.values()).map(d => {
-          const waText = d.items.map(it => `${it.label} (${clp(it.monto)})`).join("\n• ");
+          const waText = d.items.map(it => `${it.label} (${clp(it.monto)})`).join("\n- ");
           return `
             <div class="debtor-card">
               <div class="debtor-head">
@@ -1362,7 +1449,6 @@
         }).join("");
       }
 
-      // Últimos movimientos
       const unificados = [
         ...ingresosMes.map(i => ({ fecha: fechaIngreso(i), tipo: "Ingreso", concepto: i.concepto || "-", cat: i.tipo || "-", estado: i.estado || "pendiente", monto: Number(i.monto_esperado || 0) })),
         ...gastosMes.map(g => ({ fecha: fechaGasto(g), tipo: "Gasto", concepto: g.concepto || "-", cat: g.categoria || g.tipo || "-", estado: g.estado || "pendiente", monto: Number(g.monto_total || 0) }))
@@ -1395,7 +1481,7 @@
 
     function copiarWA(nombre, total, detEnc) {
       const det = decodeURIComponent(detEnc || "");
-      navigator.clipboard.writeText(`Hola ${nombre}, te paso el detalle pendiente:\n• ${det}\n*Total a transferir: ${clp(total)}*`);
+      navigator.clipboard.writeText(`Hola ${nombre}, te paso el detalle pendiente:\n- ${det}\n*Total a transferir: ${clp(total)}*`);
       alerta(`Resumen de ${nombre} copiado.`);
     }
 
@@ -1407,12 +1493,14 @@
       if (state.subFiltroMov !== "ingresos") {
         state.gastos.filter(g => enMes(fechaGasto(g), mes) || String(g.periodo_mes || "").trim() === mes).forEach(g => {
           const reps = state.repartos.filter(r => r.gasto_id === g.id);
-          const repTxt = reps.length > 0 ? `Repartido (${reps.length})` : "";
+          const tcItems = parseNotaTC(g.nota);
+          const notaVisible = tcItems ? `${tcItems.length} ítem(s) · ver pestaña Tarjetas / TC` : (g.nota || "");
           items.push({
             id: g.id, origen: "gastos", fecha: fechaGasto(g),
             concepto: g.concepto || "-",
             comercio: g.comercio || "",
-            nota: [g.nota || "", repTxt].filter(Boolean).join(" · "),
+            nota: notaVisible,
+            reps,
             cat: g.categoria || g.tipo || "-",
             estado: g.estado || "pendiente", monto: Number(g.monto_total || 0)
           });
@@ -1424,6 +1512,7 @@
           concepto: i.concepto || "-",
           comercio: "",
           nota: i.nota || "",
+          reps: [],
           cat: i.tipo || "-",
           estado: i.estado || "pendiente", monto: Number(i.monto_esperado || 0)
         }));
@@ -1437,6 +1526,15 @@
           const ok = m.estado === "pagado" || m.estado === "recibido";
           const nextSt = m.origen === "ingresos" ? (ok ? "pendiente" : "recibido") : (ok ? "pendiente" : "pagado");
           const sub = [m.comercio, m.nota].filter(Boolean).join(" · ");
+          const sumaReps = (m.reps || []).reduce((a, r) => a + Number(r.monto_asignado || 0), 0);
+          const miParte = m.reps && m.reps.length > 0 ? Math.max(0, m.monto - sumaReps) : null;
+          const pillsHtml = m.reps && m.reps.length > 0
+            ? `<div class="split-pills">${m.reps.map(r => {
+                const pag = String(r.estado || "").toLowerCase() === "pagado";
+                return `<span class="badge ${pag ? "badge-green" : "badge-amber"}" title="${pag ? "Pagado" : "Pendiente"}">${esc(nombrePersona(r.persona_id))} ${clp(r.monto_asignado)}</span>`;
+              }).join("")}</div>`
+            : "";
+
           return `
             <tr>
               <td class="muted">${esc(m.fecha)}</td>
@@ -1444,12 +1542,16 @@
               <td>
                 <div style="font-weight:600;">${esc(m.concepto)}</div>
                 ${sub ? `<div class="subnote">${esc(sub)}</div>` : ""}
+                ${pillsHtml}
               </td>
               <td class="muted">${esc(m.cat)}</td>
               <td>
                 <span class="badge badge-click ${ok ? "badge-green" : "badge-amber"}" title="Clic para cambiar estado" onclick="toggleEstadoMov('${m.origen}', '${m.id}', '${nextSt}')">${esc(m.estado)}</span>
               </td>
-              <td style="text-align:right;font-weight:700;">${clp(m.monto)}</td>
+              <td style="text-align:right;font-weight:700;">
+                <div>${clp(m.monto)}</div>
+                ${miParte !== null ? `<div class="subnote">Tu parte: ${clp(miParte)}</div>` : ""}
+              </td>
               <td>
                 <div class="actions-cell">
                   <button class="btn-sm btn-ghost" onclick="${m.origen === "gastos" ? `editarGasto('${m.id}')` : `editarIngreso('${m.id}')`}">Editar</button>
@@ -1475,6 +1577,70 @@
       await cargarTodo();
     }
 
+    /* ---------- RENDER: TARJETAS / TC ---------- */
+    function renderTarjetas() {
+      const cont = document.getElementById("listaTarjetas");
+      const tcGastos = state.gastos.filter(g => g.categoria === "Tarjeta de Crédito" || parseNotaTC(g.nota));
+      if (tcGastos.length === 0) {
+        cont.innerHTML = `<div class="empty-state">Todavía no has guardado cartolas consolidadas de TC. Sube una desde <strong>Escanear IA</strong> y usa <strong>Guardar como 1 solo ítem TC</strong>.</div>`;
+        return;
+      }
+
+      cont.innerHTML = tcGastos.map(g => {
+        const items = parseNotaTC(g.nota) || [];
+        const porCat = new Map();
+        items.forEach(it => {
+          const cat = normalizarCategoria(it.categoria);
+          porCat.set(cat, (porCat.get(cat) || 0) + Number(it.monto || 0));
+        });
+
+        return `
+          <div class="debtor-card">
+            <div class="debtor-head">
+              <div>
+                <strong style="font-size:1rem;">${esc(g.concepto || "Pago Tarjeta de Crédito")}</strong>
+                <div class="subnote">${esc(fechaGasto(g))} · ${esc(g.estado || "pendiente")} · ${items.length} ítem(s)</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong class="text-copper" style="font-size:1.1rem;">${clp(g.monto_total)}</strong>
+                <button class="btn-sm btn-danger" onclick="eliminarRegistro('gastos', '${g.id}')">X</button>
+              </div>
+            </div>
+            ${porCat.size > 0 ? `<div class="tc-cat-grid">${Array.from(porCat.entries()).map(([cat, sum]) =>
+              `<span class="badge badge-copper">${esc(cat)}: ${clp(sum)}</span>`
+            ).join("")}</div>` : ""}
+            ${items.length > 0 ? `
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Detalle</th>
+                      <th>Categoría</th>
+                      <th style="text-align:right;">Monto</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${items.map(it => `
+                      <tr>
+                        <td class="muted">${esc(it.fecha || "-")}</td>
+                        <td>
+                          <div>${esc(it.concepto || "-")}</div>
+                          ${it.nota ? `<div class="subnote">${esc(it.nota)}</div>` : ""}
+                        </td>
+                        <td class="muted">${esc(normalizarCategoria(it.categoria))}</td>
+                        <td style="text-align:right;font-weight:600;">${clp(it.monto)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<div class="subnote">${esc(g.nota || "Sin desglose adjunto.")}</div>`}
+          </div>
+        `;
+      }).join("");
+    }
+
     /* ---------- RENDER: PRÉSTAMOS ---------- */
     function renderPrestamos() {
       const tb = document.getElementById("tbodyPrestamos");
@@ -1483,11 +1649,10 @@
         return;
       }
       tb.innerHTML = state.prestamos.map(p => {
-        const per = state.personas.find(x => x.id === p.persona_id);
         const activo = String(p.estado || "activo").toLowerCase() === "activo";
         return `
           <tr>
-            <td style="font-weight:600;">${esc(per?.apodo || per?.nombre || "Persona")}</td>
+            <td style="font-weight:600;">${esc(nombrePersona(p.persona_id))}</td>
             <td>
               <div>${esc(p.concepto || "-")}</div>
               ${p.nota ? `<div class="subnote">${esc(p.nota)}</div>` : ""}
@@ -1497,6 +1662,7 @@
             <td style="text-align:right;font-weight:700;">${clp(p.monto_original)}</td>
             <td>
               <div class="actions-cell">
+                <button class="btn-sm btn-ghost" onclick="editarPrestamo('${p.id}')">Editar</button>
                 <button class="btn-sm ${activo ? "btn-ok" : "btn-ghost"}" onclick="togglePrestamo('${p.id}', '${activo ? "pagado" : "activo"}')">${activo ? "Pagado" : "Reactivar"}</button>
                 <button class="btn-sm btn-danger" onclick="eliminarRegistro('prestamos', '${p.id}')">X</button>
               </div>
@@ -1516,23 +1682,27 @@
     function renderPersonas() {
       const tb = document.getElementById("tbodyPersonas");
       if (state.personas.length === 0) {
-        tb.innerHTML = `<tr><td colspan="5" class="empty-state">Sin personas creadas todavía.</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="6" class="empty-state">Sin personas creadas todavía.</td></tr>`;
         return;
       }
-      tb.innerHTML = state.personas.map(p => `
-        <tr>
-          <td style="font-weight:600;">${esc(p.nombre)}</td>
-          <td class="muted">${esc(p.apodo || "-")}</td>
-          <td><span class="badge ${String(p.tipo || "").toLowerCase() === "externo" ? "badge-copper" : ""}">${esc(p.tipo || "hogar")}</span></td>
-          <td><span class="badge ${p.activo === false ? "badge-red" : "badge-green"}">${p.activo === false ? "Inactivo" : "Activo"}</span></td>
-          <td>
-            <div class="actions-cell">
-              <button class="btn-sm btn-ghost" onclick="editarPersona('${p.id}')">Editar</button>
-              <button class="btn-sm btn-danger" onclick="eliminarRegistro('personas', '${p.id}')">X</button>
-            </div>
-          </td>
-        </tr>
-      `).join("");
+      tb.innerHTML = state.personas.map(p => {
+        const debe = deudaPorPersona(p.id);
+        return `
+          <tr>
+            <td style="font-weight:600;">${esc(p.nombre)}</td>
+            <td class="muted">${esc(p.apodo || "-")}</td>
+            <td><span class="badge ${String(p.tipo || "").toLowerCase() === "externo" ? "badge-copper" : ""}">${esc(p.tipo || "hogar")}</span></td>
+            <td style="text-align:right;font-weight:700;" class="${debe > 0 ? "text-amber" : "muted"}">${debe > 0 ? clp(debe) : "$0"}</td>
+            <td><span class="badge ${p.activo === false ? "badge-red" : "badge-green"}">${p.activo === false ? "Inactivo" : "Activo"}</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn-sm btn-ghost" onclick="editarPersona('${p.id}')">Editar</button>
+                <button class="btn-sm btn-danger" onclick="eliminarRegistro('personas', '${p.id}')">X</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     /* ---------- MODAL GASTO + REPARTO ---------- */
@@ -1589,6 +1759,7 @@
       document.getElementById("gastoIncluirme").checked = true;
       document.getElementById("panelReparto").style.display = "none";
       document.getElementById("bloqueReparto").style.display = "block";
+      document.getElementById("bloqueRepartosEdit").style.display = "none";
       poblarPersonasReparto([]);
       abrirModal("modalGasto");
     }
@@ -1605,10 +1776,46 @@
       document.getElementById("gastoEstado").value = g.estado || "pendiente";
       document.getElementById("gastoComercio").value = g.comercio || "";
       document.getElementById("gastoTipo").value = g.tipo || "compra";
-      document.getElementById("gastoNota").value = g.nota || "";
+      document.getElementById("gastoNota").value = parseNotaTC(g.nota) ? "" : (g.nota || "");
       document.getElementById("gastoRepartir").checked = false;
       document.getElementById("bloqueReparto").style.display = "none";
+
+      const reps = state.repartos.filter(r => r.gasto_id === id);
+      const box = document.getElementById("bloqueRepartosEdit");
+      if (reps.length > 0) {
+        box.style.display = "block";
+        document.getElementById("listaRepartosEdit").innerHTML = reps.map(r => {
+          const pag = String(r.estado || "").toLowerCase() === "pagado";
+          return `
+            <div class="debtor-item">
+              <span>${esc(nombrePersona(r.persona_id))} · <strong>${clp(r.monto_asignado)}</strong></span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-sm ${pag ? "btn-ok" : "btn-ghost"}" onclick="toggleRepartoEstado('${r.id}', '${pag ? "pendiente" : "pagado"}')">${pag ? "Pagado" : "Marcar pagado"}</button>
+                <button type="button" class="btn-sm btn-danger" onclick="eliminarReparto('${r.id}')">X</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        box.style.display = "none";
+      }
+
       abrirModal("modalGasto");
+    }
+
+    async function toggleRepartoEstado(id, nuevoEstado) {
+      const { error } = await sb.from("gasto_repartos").update({ estado: nuevoEstado }).eq("id", id);
+      if (error) return alerta("Error actualizando reparto: " + error.message, "err");
+      await cargarTodo();
+      if (state.editGastoId) editarGasto(state.editGastoId);
+    }
+
+    async function eliminarReparto(id) {
+      if (!confirm("¿Quitar esta parte del reparto?")) return;
+      const { error } = await sb.from("gasto_repartos").delete().eq("id", id);
+      if (error) return alerta("Error quitando reparto: " + error.message, "err");
+      await cargarTodo();
+      if (state.editGastoId) editarGasto(state.editGastoId);
     }
 
     async function guardarGasto() {
@@ -1619,8 +1826,14 @@
       const estado = document.getElementById("gastoEstado").value;
       const comercio = document.getElementById("gastoComercio").value.trim() || null;
       const tipo = document.getElementById("gastoTipo").value;
-      const nota = document.getElementById("gastoNota").value.trim() || null;
+      let nota = document.getElementById("gastoNota").value.trim() || null;
       if (!concepto || !monto || !fecha) return alerta("Completa concepto, monto y fecha.", "err");
+
+      // Preservar desglose JSON de TC si se edita un resumen TC sin escribir nota nueva
+      if (state.editGastoId) {
+        const prev = state.gastos.find(x => x.id === state.editGastoId);
+        if (prev && parseNotaTC(prev.nota) && !nota) nota = prev.nota;
+      }
 
       const payload = {
         espacio_id: state.espacioId,
@@ -1729,11 +1942,35 @@
     }
 
     /* ---------- MODAL PRÉSTAMO ---------- */
+    function poblarSelectPersonas(targetId, selId) {
+      document.getElementById(targetId).innerHTML = state.personas
+        .filter(p => p.activo !== false || p.id === selId)
+        .map(p => `<option value="${p.id}" ${p.id === selId ? "selected" : ""}>${esc(p.nombre)}${p.apodo ? ` (${esc(p.apodo)})` : ""}</option>`).join("");
+    }
+
     function abrirModalPrestamo() {
+      state.editPrestamoId = null;
+      document.getElementById("tituloModalPrestamo").textContent = "Nuevo Préstamo";
+      document.getElementById("prestamoConcepto").value = "";
+      document.getElementById("prestamoMonto").value = "";
       document.getElementById("prestamoFecha").value = hoyISO();
-      document.getElementById("prestamoPersona").innerHTML = state.personas
-        .filter(p => p.activo !== false)
-        .map(p => `<option value="${p.id}">${esc(p.nombre)}${p.apodo ? ` (${esc(p.apodo)})` : ""}</option>`).join("");
+      document.getElementById("prestamoEstado").value = "activo";
+      document.getElementById("prestamoNota").value = "";
+      poblarSelectPersonas("prestamoPersona", null);
+      abrirModal("modalPrestamo");
+    }
+
+    function editarPrestamo(id) {
+      const p = state.prestamos.find(x => x.id === id);
+      if (!p) return;
+      state.editPrestamoId = id;
+      document.getElementById("tituloModalPrestamo").textContent = "Editar Préstamo";
+      poblarSelectPersonas("prestamoPersona", p.persona_id);
+      document.getElementById("prestamoConcepto").value = p.concepto || "";
+      document.getElementById("prestamoMonto").value = p.monto_original || "";
+      document.getElementById("prestamoFecha").value = fechaPrestamo(p);
+      document.getElementById("prestamoEstado").value = String(p.estado || "activo").toLowerCase();
+      document.getElementById("prestamoNota").value = p.nota || "";
       abrirModal("modalPrestamo");
     }
 
@@ -1742,25 +1979,27 @@
       const concepto = document.getElementById("prestamoConcepto").value.trim();
       const monto_original = Number(document.getElementById("prestamoMonto").value);
       const fecha_entrega = document.getElementById("prestamoFecha").value;
+      const estado = document.getElementById("prestamoEstado").value;
       const nota = document.getElementById("prestamoNota").value.trim() || null;
       if (!persona_id || !concepto || !monto_original) return alerta("Completa persona, concepto y monto.", "err");
 
-      const { error } = await sb.from("prestamos").insert([{
+      const payload = {
         espacio_id: state.espacioId,
         persona_id,
         concepto,
         fecha_entrega,
         monto_original,
-        estado: "activo",
+        estado,
         nota
-      }]);
-      if (error) return alerta("Error guardando préstamo: " + error.message, "err");
+      };
 
-      document.getElementById("prestamoConcepto").value = "";
-      document.getElementById("prestamoMonto").value = "";
-      document.getElementById("prestamoNota").value = "";
+      const { error } = state.editPrestamoId
+        ? await sb.from("prestamos").update(payload).eq("id", state.editPrestamoId)
+        : await sb.from("prestamos").insert([payload]);
+
+      if (error) return alerta("Error guardando préstamo: " + error.message, "err");
       cerrarModal("modalPrestamo");
-      alerta("Préstamo registrado.");
+      alerta(state.editPrestamoId ? "Préstamo actualizado." : "Préstamo registrado.");
       await cargarTodo();
     }
 
@@ -1836,6 +2075,7 @@
       document.getElementById("iaStatus").textContent = "";
       document.getElementById("iaResultado").innerHTML = "";
       document.getElementById("btnGuardarTodosIA").style.display = "none";
+      document.getElementById("btnGuardarTC").style.display = "none";
       state.iaDraft = [];
       abrirModal("modalIA");
     }
@@ -1847,37 +2087,60 @@
       r.readAsDataURL(file);
     });
 
+    function descartarItemIA(idx) {
+      state.iaDraft.splice(idx, 1);
+      renderDraftIA();
+    }
+
     function renderDraftIA() {
       const cont = document.getElementById("iaResultado");
       const btnAll = document.getElementById("btnGuardarTodosIA");
+      const btnTC = document.getElementById("btnGuardarTC");
+
       if (state.iaDraft.length === 0) {
-        cont.innerHTML = `<div class="muted">No se detectaron ítems claros.</div>`;
+        cont.innerHTML = `<div class="muted">No hay ítems para guardar.</div>`;
         btnAll.style.display = "none";
+        btnTC.style.display = "none";
         return;
       }
 
-      const pendientes = state.iaDraft.filter(it => !it._saved).length;
-      btnAll.style.display = pendientes > 0 ? "inline-flex" : "none";
-      btnAll.textContent = `Guardar todos (${pendientes})`;
+      const pendientes = state.iaDraft.filter(it => !it._saved);
+      const sumaPend = pendientes.reduce((a, it) => a + Number(it.monto || 0), 0);
+
+      btnAll.style.display = pendientes.length > 0 ? "inline-flex" : "none";
+      btnAll.textContent = `Guardar sueltos (${pendientes.length})`;
+
+      btnTC.style.display = pendientes.length > 0 ? "inline-flex" : "none";
+      btnTC.textContent = `Guardar 1 ítem TC (${clp(sumaPend)})`;
 
       cont.innerHTML = state.iaDraft.map((it, i) => `
         <div class="ia-item ${it._saved ? "saved" : ""}">
-          <div class="grid-2" style="margin-bottom:8px;">
+          <div class="grid-compact" style="margin-bottom:6px;">
             <input type="text" value="${esc(it.concepto)}" ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].concepto=this.value" />
-            <input type="number" value="${Number(it.monto || 0)}" ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].monto=Number(this.value)" />
+            <input type="number" value="${Number(it.monto || 0)}" ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].monto=Number(this.value);renderDraftIA();" />
           </div>
-          <div class="grid-2" style="margin-bottom:8px;">
+          <div class="grid-3-compact" style="margin-bottom:6px;">
             <select ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].categoria=this.value">
               ${opcionesCategorias(it.categoria)}
             </select>
+            <select ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].tipo=this.value">
+              <option value="compra" ${it.tipo === "compra" ? "selected" : ""}>Compra</option>
+              <option value="cuenta_fija" ${it.tipo === "cuenta_fija" ? "selected" : ""}>Cuenta fija</option>
+              <option value="aporte" ${it.tipo === "aporte" ? "selected" : ""}>Aporte</option>
+              <option value="ingreso_real" ${it.tipo === "ingreso_real" ? "selected" : ""}>Ingreso</option>
+              <option value="financiamiento" ${it.tipo === "financiamiento" ? "selected" : ""}>Financiamiento</option>
+            </select>
             <select ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].estado=this.value">
-              <option value="pendiente" ${it.estado === "pendiente" ? "selected" : ""}>Pendiente</option>
               <option value="pagado" ${it.estado === "pagado" ? "selected" : ""}>Pagado</option>
+              <option value="pendiente" ${it.estado === "pendiente" ? "selected" : ""}>Pendiente</option>
             </select>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <span class="subnote">${esc(it.tipo)} · ${esc(it.fecha || hoyISO())}${it.nota ? " · " + esc(it.nota) : ""}</span>
-            <button class="btn-sm ${it._saved ? "btn-ok" : "btn-primary"}" ${it._saved ? "disabled" : ""} onclick="guardarItemIA(${i})">${it._saved ? "Guardado" : "Guardar"}</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="subnote">${esc(it.fecha || hoyISO())}${it.nota ? " · " + esc(it.nota) : ""}</span>
+            <div style="display:flex;gap:6px;">
+              ${!it._saved ? `<button class="btn-sm btn-danger" title="Descartar" onclick="descartarItemIA(${i})">X</button>` : ""}
+              <button class="btn-sm ${it._saved ? "btn-ok" : "btn-primary"}" ${it._saved ? "disabled" : ""} onclick="guardarItemIA(${i})">${it._saved ? "Guardado" : "Guardar"}</button>
+            </div>
           </div>
         </div>
       `).join("");
@@ -1900,10 +2163,13 @@
       try {
         const cats = CATEGORIAS_GASTO.join(" | ");
         const parts = [{
-          text: `Extrae movimientos financieros de esta boleta/comprobante/pantallazo en Chile en un arreglo JSON puro sin markdown.
-Si hay ítems duplicados entre varias imágenes, inclúyelos solo una vez.
-Usa EXCLUSIVAMENTE una de estas categorías: ${cats}.
-Si hay cuotas (ej. Cuota 2 de 6), ponlo en el campo "nota".
+          text: `Extrae consumos financieros de esta boleta, comprobante o cartola de tarjeta de crédito en Chile en un arreglo JSON puro sin markdown.
+REGLAS:
+1. Si hay ítems duplicados entre varias imágenes, inclúyelos solo una vez.
+2. IGNORA filas de "Monto Cancelado", "Pago anterior" o abonos de la propia tarjeta (no son ingresos).
+3. Intereses, impuestos, IVA uso internacional y comisiones bancarias son tipo "compra" y categoría "Otros" (nunca "cuenta_fija").
+4. Usa EXCLUSIVAMENTE una de estas categorías: ${cats}.
+5. Si hay cuotas (ej. Cuota 2 de 6), ponlo en el campo "nota".
 Formato:
 [{"tipo":"compra|cuenta_fija|aporte|ingreso_real|financiamiento","concepto":"Nombre limpio","categoria":"Una de la lista","monto":10000,"fecha":"${hoyISO()}","nota":"opcional"}]
 Nota del usuario: "${nota}"`
@@ -1925,19 +2191,58 @@ Nota del usuario: "${nota}"`
         state.iaDraft = (Array.isArray(parsed) ? parsed : []).map(it => ({
           ...it,
           categoria: normalizarCategoria(it.categoria),
+          tipo: ["compra", "cuenta_fija", "aporte", "ingreso_real", "financiamiento"].includes(String(it.tipo || "").toLowerCase()) ? String(it.tipo).toLowerCase() : "compra",
           estado: "pagado",
           fecha: it.fecha || hoyISO(),
           _saved: false
         }));
 
         renderDraftIA();
-        status.textContent = `${state.iaDraft.length} ítem(s) detectado(s).`;
+        status.textContent = `${state.iaDraft.length} ítem(s) detectado(s). Revisa o descarta con X antes de guardar.`;
       } catch (err) {
         status.textContent = "";
         alerta("Error IA: " + err.message, "err");
       } finally {
         btn.disabled = false;
       }
+    }
+
+    async function guardarComoTC() {
+      const items = state.iaDraft.filter(it => !it._saved);
+      if (items.length === 0) return;
+
+      const total = items.reduce((a, it) => a + Number(it.monto || 0), 0);
+      const mes = document.getElementById("filtroMes").value || hoyISO().slice(0, 7);
+      const fecha = items[0]?.fecha || hoyISO();
+      const detalleLimpio = items.map(it => ({
+        concepto: it.concepto,
+        categoria: normalizarCategoria(it.categoria),
+        monto: Number(it.monto || 0),
+        fecha: it.fecha || fecha,
+        nota: it.nota || ""
+      }));
+
+      const payload = {
+        espacio_id: state.espacioId,
+        periodo_mes: mes,
+        tipo: "cuenta_fija",
+        concepto: `Pago Tarjeta de Crédito (${mes})`,
+        categoria: "Tarjeta de Crédito",
+        comercio: "Banco / TC",
+        monto_total: total,
+        es_michi: false,
+        fecha,
+        estado: "pendiente",
+        nota: `Resumen consolidado (${items.length} ítems) ${TC_MARKER}${JSON.stringify(detalleLimpio)}`
+      };
+
+      const { error } = await sb.from("gastos").insert([payload]);
+      if (error) return alerta("Error guardando resumen TC: " + error.message, "err");
+
+      cerrarModal("modalIA");
+      alerta(`Resumen TC guardado en 1 sola fila (${clp(total)}).`);
+      await cargarTodo();
+      irTab("tabTarjetas");
     }
 
     async function guardarItemIA(idx, recargar = true) {
