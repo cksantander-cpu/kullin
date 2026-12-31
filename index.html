@@ -724,7 +724,7 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Espacio y sesión</h2>
-            <span class="badge badge-copper">esquema mc</span>
+            <span class="badge badge-copper">esquema mc · v03</span>
           </div>
           <div class="grid-2">
             <div class="field">
@@ -746,11 +746,11 @@
           <div class="grid-2">
             <div class="field">
               <label>Gemini API Key</label>
-              <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." />
+              <input type="password" id="cfgGeminiKey" placeholder="AQ... / AIzaSy..." />
             </div>
             <div class="field">
               <label>Modelo</label>
-              <input type="text" id="cfgGeminiModel" value="gemini-2.5-flash" placeholder="gemini-2.5-flash" />
+              <input type="text" id="cfgGeminiModel" value="gemini-3.5-flash-lite" placeholder="gemini-3.5-flash-lite" />
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -814,8 +814,8 @@
         <div class="field">
           <label>Tipo</label>
           <select id="gastoTipo">
-            <option value="cuenta">Cuenta / Boleta</option>
-            <option value="gasto">Gasto directo</option>
+            <option value="cuenta_fija">Cuenta fija</option>
+            <option value="compra">Compra / Boleta</option>
             <option value="aporte">Aporte hogar</option>
           </select>
         </div>
@@ -856,11 +856,20 @@
         <div class="field">
           <label>Tipo</label>
           <select id="ingresoTipo">
-            <option value="pension">Pensión</option>
-            <option value="arriendo">Arriendo</option>
-            <option value="extra">Extra</option>
+            <option value="ingreso_real">Ingreso real</option>
+            <option value="financiamiento">Financiamiento</option>
           </select>
         </div>
+        <div class="field">
+          <label>Frecuencia</label>
+          <select id="ingresoFrecuencia">
+            <option value="mensual">Mensual</option>
+            <option value="unica">Única</option>
+            <option value="variable">Variable</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
         <div class="field">
           <label>Estado</label>
           <select id="ingresoEstado">
@@ -868,10 +877,10 @@
             <option value="recibido">Recibido</option>
           </select>
         </div>
-      </div>
-      <div class="field">
-        <label>Nota (opcional)</label>
-        <input type="text" id="ingresoNota" placeholder="Ej: 22,37 UF, semanal jueves..." />
+        <div class="field">
+          <label>Nota (opcional)</label>
+          <input type="text" id="ingresoNota" placeholder="Ej: 22,37 UF, semanal jueves..." />
+        </div>
       </div>
       <div class="modal-foot">
         <button class="btn-ghost" onclick="cerrarModal('modalIngreso')">Cancelar</button>
@@ -954,10 +963,10 @@
         <h3>Escanear Boleta / Comprobante con IA</h3>
         <button class="btn-sm btn-ghost" onclick="cerrarModal('modalIA')">✕</button>
       </div>
-      <p class="muted" style="margin-top:0;">Sube una foto de boleta o transferencia. Kullin la analiza con Gemini y la carga para confirmar.</p>
+      <p class="muted" style="margin-top:0;">Sube una foto o PDF de boleta o transferencia. Kullin la analiza con Gemini y la carga para confirmar.</p>
       <div class="field">
-        <label>Imagen(es)</label>
-        <input type="file" id="iaFiles" accept="image/*" multiple />
+        <label>Imagen(es) o PDF</label>
+        <input type="file" id="iaFiles" accept="image/*,application/pdf" multiple />
       </div>
       <div class="field">
         <label>Nota opcional</label>
@@ -990,7 +999,7 @@
       prestamos: [],
       configRowId: null,
       geminiKey: "",
-      geminiModel: "gemini-2.5-flash",
+      geminiModel: "gemini-3.5-flash-lite",
       subFiltroMov: "todos",
       iaDraft: []
     };
@@ -1115,7 +1124,7 @@
       if (!rCfg.error && rCfg.data && rCfg.data.length > 0) {
         state.configRowId = rCfg.data[0].id;
         state.geminiKey = rCfg.data[0].gemini_api_key || "";
-        state.geminiModel = rCfg.data[0].gemini_model || "gemini-2.5-flash";
+        state.geminiModel = rCfg.data[0].gemini_model || "gemini-3.5-flash-lite";
         document.getElementById("cfgGeminiKey").value = state.geminiKey;
         document.getElementById("cfgGeminiModel").value = state.geminiModel;
       } else {
@@ -1285,10 +1294,10 @@
             <td style="font-weight:600;">${esc(per?.apodo || per?.nombre || "Persona")}</td>
             <td>${esc(p.concepto || "-")}</td>
             <td class="muted">${esc(fechaPrestamo(p))}</td>
-            <td><span class="badge ${activo ? "badge-amber" : "badge-green"}">${activo ? "Activo" : "Saldado"}</span></td>
+            <td><span class="badge ${activo ? "badge-amber" : "badge-green"}">${activo ? "Activo" : "Pagado"}</span></td>
             <td style="text-align:right;font-weight:700;">${clp(p.monto_original)}</td>
             <td>
-              <button class="btn-sm ${activo ? "btn-ok" : "btn-ghost"}" onclick="togglePrestamo('${p.id}', '${activo ? "saldado" : "activo"}')">${activo ? "Saldar" : "Reactivar"}</button>
+              <button class="btn-sm ${activo ? "btn-ok" : "btn-ghost"}" onclick="togglePrestamo('${p.id}', '${activo ? "pagado" : "activo"}')">${activo ? "Pagado" : "Reactivar"}</button>
               <button class="btn-sm btn-danger" onclick="eliminarRegistro('prestamos', '${p.id}')">X</button>
             </td>
           </tr>
@@ -1371,6 +1380,7 @@
       const monto_esperado = Number(document.getElementById("ingresoMonto").value);
       const fecha_esperada = document.getElementById("ingresoFecha").value;
       const tipo = document.getElementById("ingresoTipo").value;
+      const frecuencia = document.getElementById("ingresoFrecuencia").value;
       const estado = document.getElementById("ingresoEstado").value;
       const nota = document.getElementById("ingresoNota").value.trim() || null;
       if (!concepto || !monto_esperado || !fecha_esperada) return alerta("Completa concepto, monto y fecha.", "err");
@@ -1380,6 +1390,7 @@
         concepto,
         periodo_mes: fecha_esperada.slice(0, 7),
         tipo,
+        frecuencia,
         monto_esperado,
         fecha_esperada,
         estado,
@@ -1457,7 +1468,7 @@
     /* ---------- CONFIG GEMINI ---------- */
     async function guardarGeminiKey() {
       const gemini_api_key = document.getElementById("cfgGeminiKey").value.trim();
-      const gemini_model = document.getElementById("cfgGeminiModel").value.trim() || "gemini-2.5-flash";
+      const gemini_model = document.getElementById("cfgGeminiModel").value.trim() || "gemini-3.5-flash-lite";
       state.geminiKey = gemini_api_key;
       state.geminiModel = gemini_model;
 
@@ -1504,10 +1515,10 @@
       const files = Array.from(document.getElementById("iaFiles").files || []);
       const nota = document.getElementById("iaNota").value.trim();
       const apiKey = (state.geminiKey || document.getElementById("cfgGeminiKey").value || "").trim();
-      const model = (state.geminiModel || document.getElementById("cfgGeminiModel").value || "gemini-2.5-flash").trim();
+      const model = (state.geminiModel || document.getElementById("cfgGeminiModel").value || "gemini-3.5-flash-lite").trim();
 
       if (!apiKey) return alerta("Configura tu Gemini API Key en la pestaña Config.", "err");
-      if (files.length === 0 && !nota) return alerta("Sube al menos una imagen o escribe una nota.", "err");
+      if (files.length === 0 && !nota) return alerta("Sube al menos una imagen, PDF o escribe una nota.", "err");
 
       const status = document.getElementById("iaStatus");
       const btn = document.getElementById("btnAnalizarIA");
@@ -1517,7 +1528,7 @@
       try {
         const parts = [{
           text: `Extrae movimientos financieros de esta boleta/comprobante en Chile en un arreglo JSON puro sin markdown:
-[{"tipo":"gasto|ingreso","concepto":"Nombre limpio","categoria":"Categoría","monto":10000,"fecha":"${hoyISO()}"}]
+[{"tipo":"compra|cuenta_fija|aporte|ingreso_real|financiamiento","concepto":"Nombre limpio","categoria":"Categoría","monto":10000,"fecha":"${hoyISO()}"}]
 Nota del usuario: "${nota}"`
         }];
         for (const f of files) {
@@ -1561,13 +1572,16 @@ Nota del usuario: "${nota}"`
       if (!it) return;
       const fecha = it.fecha || hoyISO();
       const periodo_mes = fecha.slice(0, 7);
+      const t = String(it.tipo || "").toLowerCase();
+      const esIngreso = t.includes("ingreso") || t === "financiamiento";
 
-      const payload = it.tipo === "ingreso"
+      const payload = esIngreso
         ? {
             espacio_id: state.espacioId,
             concepto: it.concepto,
             periodo_mes,
-            tipo: "extra",
+            tipo: t === "financiamiento" ? "financiamiento" : "ingreso_real",
+            frecuencia: "unica",
             monto_esperado: Number(it.monto),
             fecha_esperada: fecha,
             estado: "recibido"
@@ -1575,7 +1589,7 @@ Nota del usuario: "${nota}"`
         : {
             espacio_id: state.espacioId,
             periodo_mes,
-            tipo: "gasto",
+            tipo: ["cuenta_fija", "compra", "aporte"].includes(t) ? t : "compra",
             concepto: it.concepto,
             categoria: it.categoria || "Otros",
             monto_total: Number(it.monto),
@@ -1584,7 +1598,7 @@ Nota del usuario: "${nota}"`
             estado: "pagado"
           };
 
-      const tabla = it.tipo === "ingreso" ? "ingresos" : "gastos";
+      const tabla = esIngreso ? "ingresos" : "gastos";
       const { error } = await sb.from(tabla).insert([payload]);
       if (error) return alerta("Error guardando ítem IA: " + error.message, "err");
       alerta(`"${it.concepto}" guardado en ${tabla}.`);
