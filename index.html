@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kullin · Bóveda Personal (v06)</title>
+  <title>Kullin · Bóveda Personal (v07)</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -574,7 +574,7 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
-    .modal-wide { max-width: 740px; }
+    .modal-wide { max-width: 780px; }
 
     .modal-head {
       display: flex;
@@ -609,6 +609,17 @@
       display: grid;
       grid-template-columns: 1fr 1fr 0.9fr;
       gap: 8px;
+    }
+
+    .ia-owner-row {
+      display: grid;
+      grid-template-columns: 135px 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 540px) {
+      .ia-owner-row { grid-template-columns: 1fr; }
     }
 
     .modal-foot {
@@ -654,6 +665,10 @@
       margin-bottom: 8px;
     }
 
+    .ia-item.third-party {
+      border-left-color: var(--amber);
+    }
+
     .ia-item.saved {
       border-left-color: var(--green);
       opacity: 0.78;
@@ -688,7 +703,7 @@
     <div class="login-card">
       <img src="logo.png" alt="Kullin" class="login-logo" onerror="this.style.display='none'" />
       <h1>KULLIN</h1>
-      <div class="login-sub">Bóveda Personal · v06</div>
+      <div class="login-sub">Bóveda Personal · v07</div>
 
       <form onsubmit="iniciarSesion(event)">
         <div class="field">
@@ -711,7 +726,7 @@
       <div class="brand">
         <img src="logo.png" alt="Kullin" onerror="this.style.display='none'" />
         <div>
-          <div class="brand-title">KULLIN <span class="ver-pill">v06</span></div>
+          <div class="brand-title">KULLIN <span class="ver-pill">v07</span></div>
           <div class="brand-sub" id="lblEspacioActivo">Casa Temuco</div>
         </div>
       </div>
@@ -848,7 +863,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Resúmenes de Tarjeta de Crédito</h2>
-              <div class="subnote">Cada cartola consolidada aparece como una sola fila en Movimientos, con su desglose completo acá. Puedes eliminar ítems puntuales con <strong>X</strong> para evitar duplicados.</div>
+              <div class="subnote">Cada cartola consolidada aparece como una sola fila en Movimientos, con su desglose completo acá. Puedes <strong>Editar</strong> o eliminar ítems puntuales con <strong>X</strong>.</div>
             </div>
             <button class="btn-sm btn-primary" onclick="abrirModalIA('tc')">+ Escanear cartola TC</button>
           </div>
@@ -911,7 +926,7 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Espacio y sesión</h2>
-            <span class="badge badge-copper">esquema mc · v06</span>
+            <span class="badge badge-copper">esquema mc · v07</span>
           </div>
           <div class="grid-2">
             <div class="field">
@@ -1041,6 +1056,44 @@
       <div class="modal-foot">
         <button class="btn-ghost" onclick="cerrarModal('modalGasto')">Cancelar</button>
         <button class="btn-primary" onclick="guardarGasto()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR ÍTEM DE CARTOLA TC -->
+  <div id="modalEditItemTC" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Editar ítem de Tarjeta / TC</h3>
+        <button class="btn-sm btn-ghost" onclick="cerrarModal('modalEditItemTC')">✕</button>
+      </div>
+      <div class="field">
+        <label>Detalle / Concepto</label>
+        <input type="text" id="tcItemConcepto" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Monto (CLP)</label>
+          <input type="number" id="tcItemMonto" />
+        </div>
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="tcItemFecha" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Categoría</label>
+          <select id="tcItemCategoria"></select>
+        </div>
+        <div class="field">
+          <label>Nota (ej. Cuota 2 de 6)</label>
+          <input type="text" id="tcItemNota" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" onclick="cerrarModal('modalEditItemTC')">Cancelar</button>
+        <button class="btn-primary" onclick="guardarEditItemTC()">Guardar cambios</button>
       </div>
     </div>
   </div>
@@ -1186,14 +1239,14 @@
         <h3 id="tituloModalIA">Escanear Boleta / Cartola TC con IA</h3>
         <button class="btn-sm btn-ghost" onclick="cerrarModal('modalIA')">✕</button>
       </div>
-      <p id="descModalIA" class="muted" style="margin-top:0;">Descarta con <strong>X</strong> los abonos o filas que no quieras sumar. Si es una cartola de banco/TC, usa <strong>Consolidar en TC (con desglose)</strong> para guardar 1 sola fila en Movimientos.</p>
+      <p id="descModalIA" class="muted" style="margin-top:0;">Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong> y marcar si alguna compra es de otra persona (<strong>Me lo debe</strong> o <strong>Ya me lo pagó</strong>) directo acá antes de guardar.</p>
       <div class="field">
         <label>Imagen(es) o PDF</label>
         <input type="file" id="iaFiles" accept="image/*,application/pdf" multiple />
       </div>
       <div class="field">
         <label>Nota opcional</label>
-        <input type="text" id="iaNota" placeholder="Ej: cartola TC diciembre, no duplicar ítems repetidos..." />
+        <input type="text" id="iaNota" placeholder="Ej: cartola TC diciembre, compras Mercado Libre..." />
       </div>
       <div id="iaStatus" class="muted" style="margin-bottom:10px;"></div>
       <div id="iaResultado"></div>
@@ -1207,7 +1260,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v06";
+    const APP_VERSION = "v07";
     const SUPABASE_URL = "https://tnfalnmqbiotppnkjssf.supabase.co";
     const SUPABASE_KEY = "sb_publishable_KfCRY6GKnj9CIrPqt3kaMQ_DR3sfVBB";
     const TC_MARKER = "[[TC_DETALLE]]";
@@ -1248,7 +1301,9 @@
       editGastoId: null,
       editIngresoId: null,
       editPrestamoId: null,
-      editPersonaId: null
+      editPersonaId: null,
+      editTcGastoId: null,
+      editTcItemIdx: null
     };
 
     const clp = (n) => "$" + Math.round(Number(n || 0)).toLocaleString("es-CL");
@@ -1260,6 +1315,14 @@
     const opcionesCategorias = (sel) => CATEGORIAS_GASTO.map(c =>
       `<option value="${esc(c)}" ${c === sel ? "selected" : ""}>${esc(c)}</option>`
     ).join("");
+
+    const opcionesPersonasIA = (selId) => {
+      const activas = state.personas.filter(p => p.activo !== false);
+      if (activas.length === 0) return `<option value="">Sin personas</option>`;
+      return `<option value="">Elegir persona...</option>` + activas.map(p =>
+        `<option value="${p.id}" ${p.id === selId ? "selected" : ""}>${esc(p.apodo || p.nombre)}</option>`
+      ).join("");
+    };
 
     function normalizarCategoria(cat) {
       const c = String(cat || "").toLowerCase();
@@ -1360,6 +1423,7 @@
 
       const gastosIds = batch.items.filter(x => x.tabla === "gastos").map(x => x.id);
       const ingresosIds = batch.items.filter(x => x.tabla === "ingresos").map(x => x.id);
+      const prestamosIds = batch.items.filter(x => x.tabla === "prestamos").map(x => x.id);
 
       if (gastosIds.length > 0) {
         await sb.from("gasto_repartos").delete().in("gasto_id", gastosIds);
@@ -1369,6 +1433,10 @@
       if (ingresosIds.length > 0) {
         const { error } = await sb.from("ingresos").delete().in("id", ingresosIds);
         if (error) return alerta("Error deshaciendo ingresos: " + error.message, "err");
+      }
+      if (prestamosIds.length > 0) {
+        const { error } = await sb.from("prestamos").delete().in("id", prestamosIds);
+        if (error) return alerta("Error deshaciendo préstamos: " + error.message, "err");
       }
 
       ocultarUndoBar();
@@ -1804,7 +1872,7 @@
                       <th>Detalle</th>
                       <th>Categoría</th>
                       <th style="text-align:right;">Monto</th>
-                      <th style="text-align:right;">Quitar</th>
+                      <th style="text-align:right;">Acciones</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1817,8 +1885,11 @@
                         </td>
                         <td class="muted">${esc(normalizarCategoria(it.categoria))}</td>
                         <td style="text-align:right;font-weight:600;">${clp(it.monto)}</td>
-                        <td style="text-align:right;">
-                          <button class="btn-sm btn-danger" title="Quitar este ítem y recalcular total" onclick="eliminarItemTC('${g.id}', ${idx})">X</button>
+                        <td>
+                          <div class="actions-cell">
+                            <button class="btn-sm btn-ghost" title="Editar este ítem" onclick="abrirEditItemTC('${g.id}', ${idx})">Editar</button>
+                            <button class="btn-sm btn-danger" title="Quitar este ítem y recalcular total" onclick="eliminarItemTC('${g.id}', ${idx})">X</button>
+                          </div>
                         </td>
                       </tr>
                     `).join("")}
@@ -1829,6 +1900,50 @@
           </div>
         `;
       }).join("");
+    }
+
+    function abrirEditItemTC(gastoId, idx) {
+      const g = state.gastos.find(x => x.id === gastoId);
+      const items = parseNotaTC(g?.nota);
+      if (!g || !items || !items[idx]) return;
+      const it = items[idx];
+
+      state.editTcGastoId = gastoId;
+      state.editTcItemIdx = idx;
+      document.getElementById("tcItemConcepto").value = it.concepto || "";
+      document.getElementById("tcItemMonto").value = Number(it.monto || 0);
+      document.getElementById("tcItemFecha").value = it.fecha || fechaGasto(g) || hoyISO();
+      document.getElementById("tcItemCategoria").innerHTML = opcionesCategorias(normalizarCategoria(it.categoria));
+      document.getElementById("tcItemNota").value = it.nota || "";
+      abrirModal("modalEditItemTC");
+    }
+
+    async function guardarEditItemTC() {
+      const gastoId = state.editTcGastoId;
+      const idx = state.editTcItemIdx;
+      const g = state.gastos.find(x => x.id === gastoId);
+      const items = parseNotaTC(g?.nota);
+      if (!g || !items || !items[idx]) return;
+
+      const concepto = document.getElementById("tcItemConcepto").value.trim();
+      const monto = Number(document.getElementById("tcItemMonto").value);
+      const fecha = document.getElementById("tcItemFecha").value || hoyISO();
+      const categoria = document.getElementById("tcItemCategoria").value;
+      const nota = document.getElementById("tcItemNota").value.trim();
+      if (!concepto || isNaN(monto)) return alerta("Completa concepto y monto.", "err");
+
+      items[idx] = { concepto, monto, fecha, categoria, nota };
+      const nuevoTotal = items.reduce((a, x) => a + Number(x.monto || 0), 0);
+      const nuevaNota = `Resumen consolidado (${items.length} ítems) ${TC_MARKER}${JSON.stringify(items)}`;
+
+      const { error } = await sb.from("gastos")
+        .update({ monto_total: nuevoTotal, nota: nuevaNota })
+        .eq("id", gastoId);
+
+      if (error) return alerta("Error editando ítem TC: " + error.message, "err");
+      cerrarModal("modalEditItemTC");
+      alerta(`Ítem actualizado. Nuevo total TC: ${clp(nuevoTotal)}.`);
+      await cargarTodo();
     }
 
     async function eliminarItemTC(gastoId, idx) {
@@ -2297,8 +2412,8 @@
         ? "Escanear Cartola TC con IA"
         : "Escanear Boleta / Cartola TC con IA";
       document.getElementById("descModalIA").innerHTML = mode === "tc"
-        ? `Descarta con <strong>X</strong> los abonos o filas que no quieras sumar. Al guardar se consolidará todo en <strong>1 sola fila</strong> en Movimientos con el desglose completo en Tarjetas / TC.`
-        : `Descarta con <strong>X</strong> los abonos o filas que no quieras sumar. Si es una cartola de banco/TC, usa <strong>Consolidar en TC (con desglose)</strong> para no ensuciar Movimientos.`;
+        ? `Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong> o pasar ítems a otra persona (<strong>Me lo debe</strong> / <strong>Ya me lo pagó</strong>). Lo tuyo se consolida en <strong>1 sola fila</strong> en Movimientos.`
+        : `Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong> o pasar ítems a otra persona (<strong>Me lo debe</strong> / <strong>Ya me lo pagó</strong>) directo acá antes de guardar.`;
       state.iaDraft = [];
       abrirModal("modalIA");
     }
@@ -2315,6 +2430,12 @@
       renderDraftIA();
     }
 
+    function cambiarOwnerIA(idx, val) {
+      state.iaDraft[idx]._owner = val;
+      if (val === "mio") state.iaDraft[idx]._personaId = "";
+      renderDraftIA();
+    }
+
     function renderDraftIA() {
       const cont = document.getElementById("iaResultado");
       const btnAll = document.getElementById("btnGuardarTodosIA");
@@ -2328,20 +2449,27 @@
       }
 
       const pendientes = state.iaDraft.filter(it => !it._saved);
-      const sumaPend = pendientes.reduce((a, it) => a + Number(it.monto || 0), 0);
+      const pendientesMios = pendientes.filter(it => (it._owner || "mio") === "mio");
+      const pendientesTerc = pendientes.filter(it => (it._owner || "mio") !== "mio");
+      const sumaMios = pendientesMios.reduce((a, it) => a + Number(it.monto || 0), 0);
 
       btnTC.style.display = pendientes.length > 0 ? "inline-flex" : "none";
-      btnTC.textContent = `Consolidar en TC (con desglose) (${clp(sumaPend)})`;
+      btnTC.textContent = pendientesTerc.length > 0
+        ? `Consolidar TC (${clp(sumaMios)}) + ${pendientesTerc.length} tercero(s)`
+        : `Consolidar en TC (con desglose) (${clp(sumaMios)})`;
 
       if (state.iaMode === "tc") {
         btnAll.style.display = "none";
       } else {
         btnAll.style.display = pendientes.length > 0 ? "inline-flex" : "none";
-        btnAll.textContent = `Crear ${pendientes.length} gastos separados en Movimientos`;
+        btnAll.textContent = `Guardar separados (${pendientes.length})`;
       }
 
-      cont.innerHTML = state.iaDraft.map((it, i) => `
-        <div class="ia-item ${it._saved ? "saved" : ""}">
+      cont.innerHTML = state.iaDraft.map((it, i) => {
+        const owner = it._owner || "mio";
+        const esTercero = owner !== "mio";
+        return `
+        <div class="ia-item ${it._saved ? "saved" : (esTercero ? "third-party" : "")}">
           <div class="grid-compact" style="margin-bottom:6px;">
             <input type="text" value="${esc(it.concepto)}" ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].concepto=this.value" />
             <input type="number" value="${Number(it.monto || 0)}" ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].monto=Number(this.value);renderDraftIA();" />
@@ -2362,15 +2490,28 @@
               <option value="pendiente" ${it.estado === "pendiente" ? "selected" : ""}>Pendiente</option>
             </select>
           </div>
+          <div class="ia-owner-row">
+            <input type="date" value="${esc(it.fecha || hoyISO())}" ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].fecha=this.value" />
+            <select ${it._saved ? "disabled" : ""} onchange="cambiarOwnerIA(${i}, this.value)">
+              <option value="mio" ${owner === "mio" ? "selected" : ""}>Mío (gasto / TC)</option>
+              <option value="debe" ${owner === "debe" ? "selected" : ""}>Me lo debe (préstamo activo)</option>
+              <option value="pagado" ${owner === "pagado" ? "selected" : ""}>Ya me lo pagó (historial)</option>
+            </select>
+            ${esTercero
+              ? `<select ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}]._personaId=this.value">${opcionesPersonasIA(it._personaId)}</select>`
+              : `<input type="text" value="${esc(it.nota || "")}" placeholder="Nota / cuota..." ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].nota=this.value" />`
+            }
+          </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <span class="subnote">${esc(it.fecha || hoyISO())}${it.nota ? " · " + esc(it.nota) : ""}</span>
+            <span class="subnote">${esTercero ? "Se guardará en Préstamos (no suma a tus gastos propios)." : (it.nota ? esc(it.nota) : "Gasto propio")}</span>
             <div style="display:flex;gap:6px;">
               ${!it._saved ? `<button class="btn-sm btn-danger" title="Descartar" onclick="descartarItemIA(${i})">X</button>` : ""}
               ${state.iaMode !== "tc" ? `<button class="btn-sm ${it._saved ? "btn-ok" : "btn-primary"}" ${it._saved ? "disabled" : ""} onclick="guardarItemIA(${i})">${it._saved ? "Guardado" : "Guardar"}</button>` : ""}
             </div>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     async function analizarConIA() {
@@ -2389,14 +2530,17 @@
 
       try {
         const cats = CATEGORIAS_GASTO.join(" | ");
+        const anioActual = (document.getElementById("filtroMes").value || hoyISO()).slice(0, 4);
         const parts = [{
           text: `Extrae consumos financieros de esta boleta, comprobante o cartola de tarjeta de crédito en Chile en un arreglo JSON puro sin markdown.
+Fecha actual de referencia: ${hoyISO()} (año ${anioActual}).
 REGLAS:
 1. Si hay ítems duplicados entre varias imágenes, inclúyelos solo una vez.
 2. IGNORA filas de "Monto Cancelado", "Pago anterior" o abonos de la propia tarjeta (no son ingresos).
 3. Intereses, impuestos, IVA uso internacional y comisiones bancarias son tipo "compra" y categoría "Otros" (nunca "cuenta_fija").
 4. Usa EXCLUSIVAMENTE una de estas categorías: ${cats}.
 5. Si hay cuotas (ej. Cuota 2 de 6), ponlo en el campo "nota".
+6. Si una fecha no muestra el año claramente, usa el año ${anioActual} (no inventes años antiguos).
 Formato:
 [{"tipo":"compra|cuenta_fija|aporte|ingreso_real|financiamiento","concepto":"Nombre limpio","categoria":"Una de la lista","monto":10000,"fecha":"${hoyISO()}","nota":"opcional"}]
 Nota del usuario: "${nota}"`
@@ -2421,11 +2565,13 @@ Nota del usuario: "${nota}"`
           tipo: ["compra", "cuenta_fija", "aporte", "ingreso_real", "financiamiento"].includes(String(it.tipo || "").toLowerCase()) ? String(it.tipo).toLowerCase() : "compra",
           estado: "pagado",
           fecha: it.fecha || hoyISO(),
+          _owner: "mio",
+          _personaId: "",
           _saved: false
         }));
 
         renderDraftIA();
-        status.textContent = `${state.iaDraft.length} ítem(s) detectado(s). Revisa o descarta con X antes de guardar.`;
+        status.textContent = `${state.iaDraft.length} ítem(s) detectado(s). Revisa fechas, asigna terceros o descarta con X antes de guardar.`;
       } catch (err) {
         status.textContent = "";
         alerta("Error IA: " + err.message, "err");
@@ -2438,42 +2584,68 @@ Nota del usuario: "${nota}"`
       const items = state.iaDraft.filter(it => !it._saved);
       if (items.length === 0) return;
 
-      const total = items.reduce((a, it) => a + Number(it.monto || 0), 0);
+      const terceros = items.filter(it => (it._owner || "mio") !== "mio");
+      for (const t of terceros) {
+        if (!t._personaId) return alerta(`Elige la persona para "${t.concepto}" antes de guardar.`, "err");
+      }
+
+      const mios = items.filter(it => (it._owner || "mio") === "mio");
+      const batchRefs = [];
       const mes = document.getElementById("filtroMes").value || hoyISO().slice(0, 7);
-      const fecha = items[0]?.fecha || hoyISO();
-      const detalleLimpio = items.map(it => ({
-        concepto: it.concepto,
-        categoria: normalizarCategoria(it.categoria),
-        monto: Number(it.monto || 0),
-        fecha: it.fecha || fecha,
-        nota: it.nota || ""
-      }));
 
-      const payload = {
-        espacio_id: state.espacioId,
-        periodo_mes: mes,
-        tipo: "cuenta_fija",
-        concepto: `Pago Tarjeta de Crédito (${mes})`,
-        categoria: "Tarjeta de Crédito",
-        comercio: "Banco / TC",
-        monto_total: total,
-        es_michi: false,
-        fecha,
-        estado: "pendiente",
-        nota: `Resumen consolidado (${items.length} ítems) ${TC_MARKER}${JSON.stringify(detalleLimpio)}`
-      };
+      if (mios.length > 0) {
+        const total = mios.reduce((a, it) => a + Number(it.monto || 0), 0);
+        const fecha = mios[0]?.fecha || hoyISO();
+        const detalleLimpio = mios.map(it => ({
+          concepto: it.concepto,
+          categoria: normalizarCategoria(it.categoria),
+          monto: Number(it.monto || 0),
+          fecha: it.fecha || fecha,
+          nota: it.nota || ""
+        }));
 
-      const { data: inserted, error } = await sb.from("gastos").insert([payload]).select("id").single();
-      if (error) return alerta("Error guardando resumen TC: " + error.message, "err");
+        const payload = {
+          espacio_id: state.espacioId,
+          periodo_mes: mes,
+          tipo: "cuenta_fija",
+          concepto: `Pago Tarjeta de Crédito (${mes})`,
+          categoria: "Tarjeta de Crédito",
+          comercio: "Banco / TC",
+          monto_total: total,
+          es_michi: false,
+          fecha,
+          estado: "pendiente",
+          nota: `Resumen consolidado (${mios.length} ítems) ${TC_MARKER}${JSON.stringify(detalleLimpio)}`
+        };
 
-      if (inserted?.id) {
-        registrarLoteIA(`Resumen TC (${mes})`, [{ tabla: "gastos", id: inserted.id }]);
+        const { data: inserted, error } = await sb.from("gastos").insert([payload]).select("id").single();
+        if (error) return alerta("Error guardando resumen TC: " + error.message, "err");
+        if (inserted?.id) batchRefs.push({ tabla: "gastos", id: inserted.id });
+      }
+
+      for (const it of terceros) {
+        const pPayload = {
+          espacio_id: state.espacioId,
+          persona_id: it._personaId,
+          concepto: it.concepto,
+          fecha_entrega: it.fecha || hoyISO(),
+          monto_original: Number(it.monto || 0),
+          estado: it._owner === "pagado" ? "pagado" : "activo",
+          nota: it.nota ? `${it.nota} (desde escáner IA)` : "Cargado desde escáner IA"
+        };
+        const { data: pIns, error: pErr } = await sb.from("prestamos").insert([pPayload]).select("id").single();
+        if (pErr) return alerta("Error guardando préstamo de tercero: " + pErr.message, "err");
+        if (pIns?.id) batchRefs.push({ tabla: "prestamos", id: pIns.id });
+      }
+
+      if (batchRefs.length > 0) {
+        registrarLoteIA(`Resumen TC (${mes})`, batchRefs);
       }
 
       cerrarModal("modalIA");
-      alerta(`Resumen TC consolidado guardado (${clp(total)}).`);
+      alerta(`Guardado: ${mios.length} ítem(s) en TC y ${terceros.length} en Préstamos.`);
       await cargarTodo();
-      irTab("tabTarjetas");
+      irTab(mios.length > 0 ? "tabTarjetas" : "tabPrestamos");
     }
 
     async function guardarItemIA(idx, recargar = true) {
@@ -2481,6 +2653,38 @@ Nota del usuario: "${nota}"`
       if (!it || it._saved) return null;
       const fecha = it.fecha || hoyISO();
       const periodo_mes = fecha.slice(0, 7);
+      const owner = it._owner || "mio";
+
+      if (owner !== "mio") {
+        if (!it._personaId) {
+          alerta(`Elige la persona para "${it.concepto}".`, "err");
+          return null;
+        }
+        const pPayload = {
+          espacio_id: state.espacioId,
+          persona_id: it._personaId,
+          concepto: it.concepto,
+          fecha_entrega: fecha,
+          monto_original: Number(it.monto || 0),
+          estado: owner === "pagado" ? "pagado" : "activo",
+          nota: it.nota ? `${it.nota} (desde escáner IA)` : "Cargado desde escáner IA"
+        };
+        const { data: pIns, error: pErr } = await sb.from("prestamos").insert([pPayload]).select("id").single();
+        if (pErr) {
+          alerta("Error guardando préstamo: " + pErr.message, "err");
+          return null;
+        }
+        it._saved = true;
+        renderDraftIA();
+        const ref = pIns?.id ? { tabla: "prestamos", id: pIns.id } : null;
+        if (recargar) {
+          if (ref) registrarLoteIA(`Préstamo "${it.concepto}"`, [ref]);
+          alerta(`"${it.concepto}" guardado en Préstamos.`);
+          await cargarTodo();
+        }
+        return ref;
+      }
+
       const t = String(it.tipo || "").toLowerCase();
       const esIngreso = t.includes("ingreso") || t === "financiamiento";
 
@@ -2530,7 +2734,14 @@ Nota del usuario: "${nota}"`
     async function guardarTodosIA() {
       const pendientes = state.iaDraft.filter(it => !it._saved);
       if (pendientes.length === 0) return;
-      if (!confirm(`Se van a crear ${pendientes.length} registros SEPARADOS en Movimientos. Si es una cartola de tarjeta, cancela y usa "Consolidar en TC". ¿Continuar?`)) return;
+
+      for (const it of pendientes) {
+        if ((it._owner || "mio") !== "mio" && !it._personaId) {
+          return alerta(`Elige la persona para "${it.concepto}" antes de guardar.`, "err");
+        }
+      }
+
+      if (!confirm(`Se van a guardar ${pendientes.length} registros separados. Si es una cartola de tarjeta, cancela y usa "Consolidar en TC". ¿Continuar?`)) return;
 
       const refs = [];
       for (let i = 0; i < state.iaDraft.length; i++) {
@@ -2540,7 +2751,7 @@ Nota del usuario: "${nota}"`
         }
       }
       if (refs.length > 0) {
-        registrarLoteIA(`${refs.length} gastos/ingresos sueltos`, refs);
+        registrarLoteIA(`${refs.length} ítem(s) sueltos`, refs);
       }
       await cargarTodo();
       alerta(`${refs.length} ítem(s) guardado(s).`);
