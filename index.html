@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kullin · Bóveda Personal</title>
+  <title>Kullin · Bóveda Personal (v06)</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -203,6 +203,20 @@
       letter-spacing: 1px;
       color: var(--copper);
       line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ver-pill {
+      font-size: 0.65rem;
+      letter-spacing: 0.4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--copper-soft);
+      border: 1px solid rgba(217, 130, 74, 0.4);
+      color: var(--copper);
+      font-weight: 700;
     }
 
     .brand-sub {
@@ -303,6 +317,21 @@
       background: var(--green-soft);
       border: 1px solid rgba(52, 211, 153, 0.4);
       color: var(--green);
+    }
+
+    .undo-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: var(--amber);
+      font-size: 0.84rem;
     }
 
     /* ---------- KPIs ---------- */
@@ -419,6 +448,26 @@
     .segmented button.active {
       background: var(--copper-soft);
       color: var(--copper);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-row input {
+      flex: 1 1 220px;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+    }
+
+    .filter-row select {
+      width: auto;
+      min-width: 150px;
+      padding: 8px 11px;
+      font-size: 0.84rem;
     }
 
     .table-wrap { overflow-x: auto; }
@@ -639,7 +688,7 @@
     <div class="login-card">
       <img src="logo.png" alt="Kullin" class="login-logo" onerror="this.style.display='none'" />
       <h1>KULLIN</h1>
-      <div class="login-sub">Bóveda Personal</div>
+      <div class="login-sub">Bóveda Personal · v06</div>
 
       <form onsubmit="iniciarSesion(event)">
         <div class="field">
@@ -662,14 +711,14 @@
       <div class="brand">
         <img src="logo.png" alt="Kullin" onerror="this.style.display='none'" />
         <div>
-          <div class="brand-title">KULLIN</div>
+          <div class="brand-title">KULLIN <span class="ver-pill">v06</span></div>
           <div class="brand-sub" id="lblEspacioActivo">Casa Temuco</div>
         </div>
       </div>
 
       <div class="header-actions">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
-        <button class="btn-sm" onclick="abrirModalIA()">+ Escanear con IA</button>
+        <button class="btn-sm" onclick="abrirModalIA('general')">+ Escanear con IA</button>
         <button class="btn-sm btn-ghost" onclick="cargarTodo()">Sincronizar</button>
         <button class="btn-sm btn-ghost" onclick="cerrarSesion()">Salir</button>
       </div>
@@ -687,6 +736,14 @@
     <main>
       <div id="alertErr" class="alert alert-err"></div>
       <div id="alertOk" class="alert alert-ok"></div>
+
+      <div id="undoBar" class="undo-bar">
+        <span id="undoBarText">Última carga IA lista para revertir.</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-sm btn-danger" onclick="deshacerUltimaCargaIA()">Deshacer última carga</button>
+          <button class="btn-sm btn-ghost" onclick="ocultarUndoBar()" title="Ocultar aviso">✕</button>
+        </div>
+      </div>
 
       <!-- 1. RESUMEN -->
       <section id="tabResumen" class="tab-pane active">
@@ -758,6 +815,14 @@
               <button class="btn-sm btn-primary" onclick="abrirModalGasto()">+ Nuevo Gasto</button>
             </div>
           </div>
+          <div class="filter-row">
+            <input type="text" id="movBuscar" placeholder="Buscar por concepto, comercio o nota..." oninput="renderMovimientos()" />
+            <select id="movEstadoFiltro" onchange="renderMovimientos()">
+              <option value="todos">Estado: Todos</option>
+              <option value="pendiente">Solo pendientes</option>
+              <option value="ok">Pagados / Recibidos</option>
+            </select>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -783,9 +848,9 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Resúmenes de Tarjeta de Crédito</h2>
-              <div class="subnote">Cada cartola guardada con "1 solo ítem TC" aparece como una sola fila en Movimientos, con su desglose completo acá.</div>
+              <div class="subnote">Cada cartola consolidada aparece como una sola fila en Movimientos, con su desglose completo acá. Puedes eliminar ítems puntuales con <strong>X</strong> para evitar duplicados.</div>
             </div>
-            <button class="btn-sm btn-primary" onclick="abrirModalIA()">+ Escanear cartola TC</button>
+            <button class="btn-sm btn-primary" onclick="abrirModalIA('tc')">+ Escanear cartola TC</button>
           </div>
           <div id="listaTarjetas"></div>
         </div>
@@ -846,7 +911,7 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Espacio y sesión</h2>
-            <span class="badge badge-copper">esquema mc · v05</span>
+            <span class="badge badge-copper">esquema mc · v06</span>
           </div>
           <div class="grid-2">
             <div class="field">
@@ -880,10 +945,22 @@
             <button class="btn-sm btn-ghost" onclick="toggleClaveGemini()">Mostrar / Ocultar</button>
           </div>
         </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Datos de transferencia para WhatsApp (opcional)</h2>
+            <span class="badge">solo este navegador</span>
+          </div>
+          <div class="field">
+            <label>Texto que se pegará al final del mensaje de cobro</label>
+            <textarea id="cfgDatosTransferencia" rows="3" placeholder="Ej: Banco Santander · Cuenta Corriente 00000000 · RUT 16.xxx.xxx-x · cksantander@gmail.com"></textarea>
+          </div>
+          <button class="btn-sm btn-primary" onclick="guardarDatosTransferencia()">Guardar datos de transferencia</button>
+        </div>
       </section>
     </main>
 
-    <button class="fab-ia" onclick="abrirModalIA()">Escanear IA</button>
+    <button class="fab-ia" onclick="abrirModalIA('general')">Escanear IA</button>
   </div>
 
   <!-- MODAL: GASTO (NUEVO / EDITAR) -->
@@ -1106,10 +1183,10 @@
   <div id="modalIA" class="modal-backdrop">
     <div class="modal modal-wide">
       <div class="modal-head">
-        <h3>Escanear Boleta / Cartola TC con IA</h3>
+        <h3 id="tituloModalIA">Escanear Boleta / Cartola TC con IA</h3>
         <button class="btn-sm btn-ghost" onclick="cerrarModal('modalIA')">✕</button>
       </div>
-      <p class="muted" style="margin-top:0;">Descarta con <strong>X</strong> los abonos o filas que no quieras sumar. Si es una cartola de banco/TC, usa <strong>Guardar como 1 solo ítem TC</strong> para no ensuciar Movimientos.</p>
+      <p id="descModalIA" class="muted" style="margin-top:0;">Descarta con <strong>X</strong> los abonos o filas que no quieras sumar. Si es una cartola de banco/TC, usa <strong>Consolidar en TC (con desglose)</strong> para guardar 1 sola fila en Movimientos.</p>
       <div class="field">
         <label>Imagen(es) o PDF</label>
         <input type="file" id="iaFiles" accept="image/*,application/pdf" multiple />
@@ -1122,17 +1199,20 @@
       <div id="iaResultado"></div>
       <div class="modal-foot">
         <button class="btn-ghost" onclick="cerrarModal('modalIA')">Cerrar</button>
-        <button class="btn-ok" id="btnGuardarTC" style="display:none;" onclick="guardarComoTC()">Guardar como 1 solo ítem TC</button>
-        <button class="btn-ghost" id="btnGuardarTodosIA" style="display:none;" onclick="guardarTodosIA()">Guardar sueltos</button>
+        <button class="btn-ok" id="btnGuardarTC" style="display:none;" onclick="guardarComoTC()">Consolidar en TC (con desglose)</button>
+        <button class="btn-ghost" id="btnGuardarTodosIA" style="display:none;" onclick="guardarTodosIA()">Crear gastos separados</button>
         <button class="btn-primary" id="btnAnalizarIA" onclick="analizarConIA()">Analizar</button>
       </div>
     </div>
   </div>
 
   <script>
+    const APP_VERSION = "v06";
     const SUPABASE_URL = "https://tnfalnmqbiotppnkjssf.supabase.co";
     const SUPABASE_KEY = "sb_publishable_KfCRY6GKnj9CIrPqt3kaMQ_DR3sfVBB";
     const TC_MARKER = "[[TC_DETALLE]]";
+    const LS_UNDO_KEY = "kullin_last_ia_batch";
+    const LS_BANK_KEY = "kullin_wa_bank_data";
 
     const CATEGORIAS_GASTO = [
       "Cuentas Básicas",
@@ -1162,7 +1242,9 @@
       geminiKey: "",
       geminiModel: "gemini-3.5-flash-lite",
       subFiltroMov: "todos",
+      iaMode: "general",
       iaDraft: [],
+      lastIaBatch: null,
       editGastoId: null,
       editIngresoId: null,
       editPrestamoId: null,
@@ -1218,7 +1300,10 @@
       document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
       document.querySelectorAll("main .tab-pane").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById(btn.dataset.tab).classList.add("active");
+      const tabId = btn.dataset.tab;
+      document.getElementById(tabId).classList.add("active");
+      if (tabId === "tabTarjetas") renderTarjetas();
+      if (tabId === "tabMovimientos") renderMovimientos();
     }
 
     function irTab(tabId) {
@@ -1231,6 +1316,64 @@
       btn.classList.add("active");
       state.subFiltroMov = btn.dataset.sub;
       renderMovimientos();
+    }
+
+    /* ---------- UNDO / ROLLBACK ---------- */
+    function cargarUndoBar() {
+      try {
+        const raw = localStorage.getItem(LS_UNDO_KEY);
+        state.lastIaBatch = raw ? JSON.parse(raw) : null;
+      } catch {
+        state.lastIaBatch = null;
+      }
+      renderUndoBar();
+    }
+
+    function registrarLoteIA(label, items) {
+      if (!items || items.length === 0) return;
+      state.lastIaBatch = { label, ts: new Date().toISOString(), items };
+      localStorage.setItem(LS_UNDO_KEY, JSON.stringify(state.lastIaBatch));
+      renderUndoBar();
+    }
+
+    function renderUndoBar() {
+      const bar = document.getElementById("undoBar");
+      const txt = document.getElementById("undoBarText");
+      if (state.lastIaBatch && state.lastIaBatch.items?.length > 0) {
+        txt.textContent = `Última carga IA: ${state.lastIaBatch.label} (${state.lastIaBatch.items.length} registro(s))`;
+        bar.style.display = "flex";
+      } else {
+        bar.style.display = "none";
+      }
+    }
+
+    function ocultarUndoBar() {
+      state.lastIaBatch = null;
+      localStorage.removeItem(LS_UNDO_KEY);
+      renderUndoBar();
+    }
+
+    async function deshacerUltimaCargaIA() {
+      const batch = state.lastIaBatch;
+      if (!batch || !batch.items?.length) return;
+      if (!confirm(`¿Deshacer la última carga IA (${batch.label})? Se borrarán ${batch.items.length} registro(s) recién creados.`)) return;
+
+      const gastosIds = batch.items.filter(x => x.tabla === "gastos").map(x => x.id);
+      const ingresosIds = batch.items.filter(x => x.tabla === "ingresos").map(x => x.id);
+
+      if (gastosIds.length > 0) {
+        await sb.from("gasto_repartos").delete().in("gasto_id", gastosIds);
+        const { error } = await sb.from("gastos").delete().in("id", gastosIds);
+        if (error) return alerta("Error deshaciendo gastos: " + error.message, "err");
+      }
+      if (ingresosIds.length > 0) {
+        const { error } = await sb.from("ingresos").delete().in("id", ingresosIds);
+        if (error) return alerta("Error deshaciendo ingresos: " + error.message, "err");
+      }
+
+      ocultarUndoBar();
+      alerta("Última carga IA deshecha.");
+      await cargarTodo();
     }
 
     /* ---------- AUTH ---------- */
@@ -1270,6 +1413,8 @@
       document.getElementById("loginView").style.display = "none";
       document.getElementById("appView").style.display = "block";
       document.getElementById("cfgUsuarioEmail").value = state.user?.email || "";
+      document.getElementById("cfgDatosTransferencia").value = localStorage.getItem(LS_BANK_KEY) || "";
+      cargarUndoBar();
     }
 
     /* ---------- CARGA DE DATOS ---------- */
@@ -1401,7 +1546,7 @@
       } else {
         const porPersona = new Map();
         const addDeuda = (personaId, entry) => {
-          if (!porPersona.has(personaId)) porPersona.set(personaId, { nombre: nombrePersona(personaId), total: 0, items: [] });
+          if (!porPersona.has(personaId)) porPersona.set(personaId, { id: personaId, nombre: nombrePersona(personaId), total: 0, items: [] });
           const d = porPersona.get(personaId);
           d.total += entry.monto;
           d.items.push(entry);
@@ -1430,8 +1575,9 @@
             <div class="debtor-card">
               <div class="debtor-head">
                 <strong style="font-size:1rem;">${esc(d.nombre)}</strong>
-                <div style="display:flex;align-items:center;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <strong class="text-amber" style="font-size:1.05rem;">${clp(d.total)}</strong>
+                  <button class="btn-sm btn-ghost" onclick="saldarTodoPersona('${d.id}', '${esc(d.nombre)}', ${Math.round(d.total)})">Saldar todo</button>
                   <button class="btn-sm btn-ok" onclick="copiarWA('${esc(d.nombre)}', ${Math.round(d.total)}, '${encodeURIComponent(waText)}')">WhatsApp</button>
                 </div>
               </div>
@@ -1479,15 +1625,43 @@
       await cargarTodo();
     }
 
+    async function saldarTodoPersona(personaId, nombre, total) {
+      if (!confirm(`¿Marcar como pagado TODO lo pendiente de ${nombre} (${clp(total)})?`)) return;
+
+      const preIds = state.prestamos
+        .filter(p => p.persona_id === personaId && String(p.estado || "activo").toLowerCase() === "activo")
+        .map(p => p.id);
+      const repIds = state.repartos
+        .filter(r => r.persona_id === personaId && String(r.estado || "pendiente").toLowerCase() === "pendiente")
+        .map(r => r.id);
+
+      if (preIds.length > 0) {
+        const { error } = await sb.from("prestamos").update({ estado: "pagado" }).in("id", preIds);
+        if (error) return alerta("Error saldando préstamos: " + error.message, "err");
+      }
+      if (repIds.length > 0) {
+        const { error } = await sb.from("gasto_repartos").update({ estado: "pagado" }).in("id", repIds);
+        if (error) return alerta("Error saldando repartos: " + error.message, "err");
+      }
+
+      alerta(`Todo lo pendiente de ${nombre} quedó marcado como pagado.`);
+      await cargarTodo();
+    }
+
     function copiarWA(nombre, total, detEnc) {
       const det = decodeURIComponent(detEnc || "");
-      navigator.clipboard.writeText(`Hola ${nombre}, te paso el detalle pendiente:\n- ${det}\n*Total a transferir: ${clp(total)}*`);
+      const mes = document.getElementById("filtroMes").value || hoyISO().slice(0, 7);
+      const bank = (localStorage.getItem(LS_BANK_KEY) || "").trim();
+      const extraBank = bank ? `\n\nDatos de transferencia:\n${bank}` : "";
+      navigator.clipboard.writeText(`Hola ${nombre}, te paso el detalle pendiente (${mes}):\n- ${det}\n*Total a transferir: ${clp(total)}*${extraBank}`);
       alerta(`Resumen de ${nombre} copiado.`);
     }
 
     /* ---------- RENDER: MOVIMIENTOS ---------- */
     function renderMovimientos() {
       const mes = document.getElementById("filtroMes").value;
+      const q = (document.getElementById("movBuscar")?.value || "").trim().toLowerCase();
+      const stFiltro = document.getElementById("movEstadoFiltro")?.value || "todos";
       const items = [];
 
       if (state.subFiltroMov !== "ingresos") {
@@ -1518,11 +1692,22 @@
         }));
       }
 
-      items.sort((a, b) => b.fecha.localeCompare(a.fecha));
+      const filtrados = items.filter(m => {
+        const ok = m.estado === "pagado" || m.estado === "recibido";
+        if (stFiltro === "pendiente" && ok) return false;
+        if (stFiltro === "ok" && !ok) return false;
+        if (q) {
+          const haystack = `${m.concepto} ${m.comercio} ${m.nota} ${m.cat}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtrados.sort((a, b) => b.fecha.localeCompare(a.fecha));
       const tb = document.getElementById("tbodyMovimientos");
-      tb.innerHTML = items.length === 0
+      tb.innerHTML = filtrados.length === 0
         ? `<tr><td colspan="7" class="empty-state">No hay movimientos para este filtro.</td></tr>`
-        : items.map(m => {
+        : filtrados.map(m => {
           const ok = m.estado === "pagado" || m.estado === "recibido";
           const nextSt = m.origen === "ingresos" ? (ok ? "pendiente" : "recibido") : (ok ? "pendiente" : "pagado");
           const sub = [m.comercio, m.nota].filter(Boolean).join(" · ");
@@ -1580,16 +1765,17 @@
     /* ---------- RENDER: TARJETAS / TC ---------- */
     function renderTarjetas() {
       const cont = document.getElementById("listaTarjetas");
-      const tcGastos = state.gastos.filter(g => g.categoria === "Tarjeta de Crédito" || parseNotaTC(g.nota));
+      const tcGastos = state.gastos.filter(g => g.categoria === "Tarjeta de Crédito" || String(g.nota || "").includes(TC_MARKER));
       if (tcGastos.length === 0) {
-        cont.innerHTML = `<div class="empty-state">Todavía no has guardado cartolas consolidadas de TC. Sube una desde <strong>Escanear IA</strong> y usa <strong>Guardar como 1 solo ítem TC</strong>.</div>`;
+        cont.innerHTML = `<div class="empty-state">Todavía no has guardado cartolas consolidadas de TC. Usa el botón <strong>+ Escanear cartola TC</strong> acá arriba.</div>`;
         return;
       }
 
       cont.innerHTML = tcGastos.map(g => {
-        const items = parseNotaTC(g.nota) || [];
+        const items = parseNotaTC(g.nota);
+        const itemsArr = items || [];
         const porCat = new Map();
-        items.forEach(it => {
+        itemsArr.forEach(it => {
           const cat = normalizarCategoria(it.categoria);
           porCat.set(cat, (porCat.get(cat) || 0) + Number(it.monto || 0));
         });
@@ -1599,17 +1785,17 @@
             <div class="debtor-head">
               <div>
                 <strong style="font-size:1rem;">${esc(g.concepto || "Pago Tarjeta de Crédito")}</strong>
-                <div class="subnote">${esc(fechaGasto(g))} · ${esc(g.estado || "pendiente")} · ${items.length} ítem(s)</div>
+                <div class="subnote">${esc(fechaGasto(g))} · ${esc(g.estado || "pendiente")} · ${items ? items.length + " ítem(s)" : "sin JSON parseable"}</div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
                 <strong class="text-copper" style="font-size:1.1rem;">${clp(g.monto_total)}</strong>
-                <button class="btn-sm btn-danger" onclick="eliminarRegistro('gastos', '${g.id}')">X</button>
+                <button class="btn-sm btn-danger" title="Eliminar resumen completo" onclick="eliminarRegistro('gastos', '${g.id}')">X</button>
               </div>
             </div>
             ${porCat.size > 0 ? `<div class="tc-cat-grid">${Array.from(porCat.entries()).map(([cat, sum]) =>
               `<span class="badge badge-copper">${esc(cat)}: ${clp(sum)}</span>`
             ).join("")}</div>` : ""}
-            ${items.length > 0 ? `
+            ${itemsArr.length > 0 ? `
               <div class="table-wrap">
                 <table>
                   <thead>
@@ -1618,10 +1804,11 @@
                       <th>Detalle</th>
                       <th>Categoría</th>
                       <th style="text-align:right;">Monto</th>
+                      <th style="text-align:right;">Quitar</th>
                     </tr>
                   </thead>
                   <tbody>
-                    ${items.map(it => `
+                    ${itemsArr.map((it, idx) => `
                       <tr>
                         <td class="muted">${esc(it.fecha || "-")}</td>
                         <td>
@@ -1630,6 +1817,9 @@
                         </td>
                         <td class="muted">${esc(normalizarCategoria(it.categoria))}</td>
                         <td style="text-align:right;font-weight:600;">${clp(it.monto)}</td>
+                        <td style="text-align:right;">
+                          <button class="btn-sm btn-danger" title="Quitar este ítem y recalcular total" onclick="eliminarItemTC('${g.id}', ${idx})">X</button>
+                        </td>
                       </tr>
                     `).join("")}
                   </tbody>
@@ -1639,6 +1829,26 @@
           </div>
         `;
       }).join("");
+    }
+
+    async function eliminarItemTC(gastoId, idx) {
+      const g = state.gastos.find(x => x.id === gastoId);
+      const items = parseNotaTC(g?.nota);
+      if (!g || !items || !items[idx]) return;
+      const it = items[idx];
+      if (!confirm(`¿Quitar "${it.concepto}" (${clp(it.monto)}) de esta cartola TC y recalcular el total?`)) return;
+
+      items.splice(idx, 1);
+      const nuevoTotal = items.reduce((a, x) => a + Number(x.monto || 0), 0);
+      const nuevaNota = `Resumen consolidado (${items.length} ítems) ${TC_MARKER}${JSON.stringify(items)}`;
+
+      const { error } = await sb.from("gastos")
+        .update({ monto_total: nuevoTotal, nota: nuevaNota })
+        .eq("id", gastoId);
+
+      if (error) return alerta("Error actualizando cartola TC: " + error.message, "err");
+      alerta(`Ítem eliminado. Nuevo total TC: ${clp(nuevoTotal)}.`);
+      await cargarTodo();
     }
 
     /* ---------- RENDER: PRÉSTAMOS ---------- */
@@ -2041,7 +2251,7 @@
       await cargarTodo();
     }
 
-    /* ---------- CONFIG GEMINI ---------- */
+    /* ---------- CONFIG GEMINI & BANCO ---------- */
     async function guardarGeminiKey() {
       const gemini_api_key = document.getElementById("cfgGeminiKey").value.trim();
       const gemini_model = document.getElementById("cfgGeminiModel").value.trim() || "gemini-3.5-flash-lite";
@@ -2070,12 +2280,25 @@
       el.type = el.type === "password" ? "text" : "password";
     }
 
+    function guardarDatosTransferencia() {
+      const val = document.getElementById("cfgDatosTransferencia").value.trim();
+      localStorage.setItem(LS_BANK_KEY, val);
+      alerta("Datos de transferencia guardados en este navegador.");
+    }
+
     /* ---------- MODAL IA ---------- */
-    function abrirModalIA() {
+    function abrirModalIA(mode = "general") {
+      state.iaMode = mode;
       document.getElementById("iaStatus").textContent = "";
       document.getElementById("iaResultado").innerHTML = "";
       document.getElementById("btnGuardarTodosIA").style.display = "none";
       document.getElementById("btnGuardarTC").style.display = "none";
+      document.getElementById("tituloModalIA").textContent = mode === "tc"
+        ? "Escanear Cartola TC con IA"
+        : "Escanear Boleta / Cartola TC con IA";
+      document.getElementById("descModalIA").innerHTML = mode === "tc"
+        ? `Descarta con <strong>X</strong> los abonos o filas que no quieras sumar. Al guardar se consolidará todo en <strong>1 sola fila</strong> en Movimientos con el desglose completo en Tarjetas / TC.`
+        : `Descarta con <strong>X</strong> los abonos o filas que no quieras sumar. Si es una cartola de banco/TC, usa <strong>Consolidar en TC (con desglose)</strong> para no ensuciar Movimientos.`;
       state.iaDraft = [];
       abrirModal("modalIA");
     }
@@ -2107,11 +2330,15 @@
       const pendientes = state.iaDraft.filter(it => !it._saved);
       const sumaPend = pendientes.reduce((a, it) => a + Number(it.monto || 0), 0);
 
-      btnAll.style.display = pendientes.length > 0 ? "inline-flex" : "none";
-      btnAll.textContent = `Guardar sueltos (${pendientes.length})`;
-
       btnTC.style.display = pendientes.length > 0 ? "inline-flex" : "none";
-      btnTC.textContent = `Guardar 1 ítem TC (${clp(sumaPend)})`;
+      btnTC.textContent = `Consolidar en TC (con desglose) (${clp(sumaPend)})`;
+
+      if (state.iaMode === "tc") {
+        btnAll.style.display = "none";
+      } else {
+        btnAll.style.display = pendientes.length > 0 ? "inline-flex" : "none";
+        btnAll.textContent = `Crear ${pendientes.length} gastos separados en Movimientos`;
+      }
 
       cont.innerHTML = state.iaDraft.map((it, i) => `
         <div class="ia-item ${it._saved ? "saved" : ""}">
@@ -2139,7 +2366,7 @@
             <span class="subnote">${esc(it.fecha || hoyISO())}${it.nota ? " · " + esc(it.nota) : ""}</span>
             <div style="display:flex;gap:6px;">
               ${!it._saved ? `<button class="btn-sm btn-danger" title="Descartar" onclick="descartarItemIA(${i})">X</button>` : ""}
-              <button class="btn-sm ${it._saved ? "btn-ok" : "btn-primary"}" ${it._saved ? "disabled" : ""} onclick="guardarItemIA(${i})">${it._saved ? "Guardado" : "Guardar"}</button>
+              ${state.iaMode !== "tc" ? `<button class="btn-sm ${it._saved ? "btn-ok" : "btn-primary"}" ${it._saved ? "disabled" : ""} onclick="guardarItemIA(${i})">${it._saved ? "Guardado" : "Guardar"}</button>` : ""}
             </div>
           </div>
         </div>
@@ -2236,18 +2463,22 @@ Nota del usuario: "${nota}"`
         nota: `Resumen consolidado (${items.length} ítems) ${TC_MARKER}${JSON.stringify(detalleLimpio)}`
       };
 
-      const { error } = await sb.from("gastos").insert([payload]);
+      const { data: inserted, error } = await sb.from("gastos").insert([payload]).select("id").single();
       if (error) return alerta("Error guardando resumen TC: " + error.message, "err");
 
+      if (inserted?.id) {
+        registrarLoteIA(`Resumen TC (${mes})`, [{ tabla: "gastos", id: inserted.id }]);
+      }
+
       cerrarModal("modalIA");
-      alerta(`Resumen TC guardado en 1 sola fila (${clp(total)}).`);
+      alerta(`Resumen TC consolidado guardado (${clp(total)}).`);
       await cargarTodo();
       irTab("tabTarjetas");
     }
 
     async function guardarItemIA(idx, recargar = true) {
       const it = state.iaDraft[idx];
-      if (!it || it._saved) return;
+      if (!it || it._saved) return null;
       const fecha = it.fecha || hoyISO();
       const periodo_mes = fecha.slice(0, 7);
       const t = String(it.tipo || "").toLowerCase();
@@ -2279,31 +2510,40 @@ Nota del usuario: "${nota}"`
           };
 
       const tabla = esIngreso ? "ingresos" : "gastos";
-      const { error } = await sb.from(tabla).insert([payload]);
+      const { data: inserted, error } = await sb.from(tabla).insert([payload]).select("id").single();
       if (error) {
         alerta("Error guardando ítem IA: " + error.message, "err");
-        return false;
+        return null;
       }
 
       it._saved = true;
       renderDraftIA();
+      const ref = inserted?.id ? { tabla, id: inserted.id } : null;
       if (recargar) {
+        if (ref) registrarLoteIA(`"${it.concepto}"`, [ref]);
         alerta(`"${it.concepto}" guardado.`);
         await cargarTodo();
       }
-      return true;
+      return ref;
     }
 
     async function guardarTodosIA() {
-      let ok = 0;
+      const pendientes = state.iaDraft.filter(it => !it._saved);
+      if (pendientes.length === 0) return;
+      if (!confirm(`Se van a crear ${pendientes.length} registros SEPARADOS en Movimientos. Si es una cartola de tarjeta, cancela y usa "Consolidar en TC". ¿Continuar?`)) return;
+
+      const refs = [];
       for (let i = 0; i < state.iaDraft.length; i++) {
         if (!state.iaDraft[i]._saved) {
-          const res = await guardarItemIA(i, false);
-          if (res) ok++;
+          const ref = await guardarItemIA(i, false);
+          if (ref) refs.push(ref);
         }
       }
+      if (refs.length > 0) {
+        registrarLoteIA(`${refs.length} gastos/ingresos sueltos`, refs);
+      }
       await cargarTodo();
-      alerta(`${ok} ítem(s) guardado(s).`);
+      alerta(`${refs.length} ítem(s) guardado(s).`);
     }
 
     /* ---------- BOOT ---------- */
