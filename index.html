@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kullin · Bóveda Personal (v07)</title>
+  <title>Kullin · Bóveda Personal (v08)</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -24,6 +24,7 @@
       --red-soft: rgba(248, 113, 113, 0.14);
       --amber: #FBBF24;
       --amber-soft: rgba(251, 191, 36, 0.14);
+      --blue: #60A5FA;
       --radius: 14px;
     }
 
@@ -110,7 +111,7 @@
       transition: border-color 0.15s ease;
     }
 
-    input[type="checkbox"] {
+    input[type="checkbox"], input[type="radio"] {
       width: auto;
       accent-color: var(--copper);
       cursor: pointer;
@@ -434,6 +435,7 @@
       border-radius: 10px;
       padding: 3px;
       gap: 3px;
+      flex-wrap: wrap;
     }
 
     .segmented button {
@@ -509,7 +511,112 @@
       font-size: 0.88rem;
     }
 
-    /* ---------- DEUDOR / TC ROW ---------- */
+    /* ---------- CATEGORÍAS ACORDEÓN ---------- */
+    .cat-summary-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      gap: 2px;
+    }
+
+    .cat-summary-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .cat-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+
+    .cat-card:hover {
+      border-color: rgba(217, 130, 74, 0.45);
+    }
+
+    .cat-head {
+      padding: 13px 15px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cat-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .cat-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .cat-amount {
+      font-weight: 700;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .cat-progress-bg {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .cat-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .cat-row-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .cat-body {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: rgba(20, 22, 26, 0.65);
+      padding: 8px 15px 12px;
+    }
+
+    .cat-card.open .cat-body {
+      display: block;
+    }
+
+    .cat-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(38, 42, 51, 0.55);
+      font-size: 0.83rem;
+    }
+
+    .cat-item-row:last-child { border-bottom: none; }
+
+    /* ---------- DEUDOR / TC / CUOTAS ROW ---------- */
     .debtor-card {
       padding: 14px;
       background: var(--bg-input);
@@ -535,7 +642,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 6px 0;
+      padding: 7px 0;
       border-top: 1px solid rgba(38, 42, 51, 0.7);
       font-size: 0.82rem;
     }
@@ -546,6 +653,26 @@
       gap: 8px;
       margin: 10px 0 12px;
     }
+
+    .cuota-list {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: rgba(20, 22, 26, 0.65);
+      border-radius: 10px;
+      border: 1px solid rgba(38, 42, 51, 0.7);
+    }
+
+    .cuota-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(38, 42, 51, 0.5);
+      font-size: 0.8rem;
+    }
+    .cuota-row:last-child { border-bottom: none; }
 
     /* ---------- MODAL ---------- */
     .modal-backdrop {
@@ -650,9 +777,22 @@
 
     .split-personas {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
+      flex-direction: column;
+      gap: 8px;
       margin-top: 10px;
+    }
+
+    .split-persona-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .split-persona-row input[type="number"] {
+      width: 125px;
+      padding: 6px 9px;
+      font-size: 0.82rem;
     }
 
     /* ---------- IA ITEM ---------- */
@@ -703,7 +843,7 @@
     <div class="login-card">
       <img src="logo.png" alt="Kullin" class="login-logo" onerror="this.style.display='none'" />
       <h1>KULLIN</h1>
-      <div class="login-sub">Bóveda Personal · v07</div>
+      <div class="login-sub">Bóveda Personal · v08</div>
 
       <form onsubmit="iniciarSesion(event)">
         <div class="field">
@@ -726,7 +866,7 @@
       <div class="brand">
         <img src="logo.png" alt="Kullin" onerror="this.style.display='none'" />
         <div>
-          <div class="brand-title">KULLIN <span class="ver-pill">v07</span></div>
+          <div class="brand-title">KULLIN <span class="ver-pill">v08</span></div>
           <div class="brand-sub" id="lblEspacioActivo">Casa Temuco</div>
         </div>
       </div>
@@ -741,6 +881,7 @@
 
     <nav class="tabs">
       <button class="active" data-tab="tabResumen" onclick="cambiarTab(this)">Resumen</button>
+      <button data-tab="tabCategorias" onclick="cambiarTab(this)">Categorías</button>
       <button data-tab="tabMovimientos" onclick="cambiarTab(this)">Movimientos</button>
       <button data-tab="tabTarjetas" onclick="cambiarTab(this)">Tarjetas / TC</button>
       <button data-tab="tabPrestamos" onclick="cambiarTab(this)">Préstamos</button>
@@ -816,7 +957,36 @@
         </div>
       </section>
 
-      <!-- 2. MOVIMIENTOS -->
+      <!-- 2. CATEGORÍAS (NUEVO v08) -->
+      <section id="tabCategorias" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Compras por categoría</h2>
+              <div class="subnote">Toca cualquier categoría para ver o esconder el detalle de sus ítems.</div>
+            </div>
+            <strong class="text-copper" id="catTotalMes" style="font-size:1.2rem;">$0</strong>
+          </div>
+
+          <div class="filter-row" style="align-items:center;justify-content:space-between;">
+            <div class="segmented" id="segCatOrigen">
+              <button class="active" data-origen="todos" onclick="cambiarFiltroCatOrigen(this)">Todo</button>
+              <button data-origen="debito" onclick="cambiarFiltroCatOrigen(this)">Débito / Efectivo</button>
+              <button data-origen="tc" onclick="cambiarFiltroCatOrigen(this)">Solo TC</button>
+            </div>
+            <div class="segmented" id="segCatMichi">
+              <button class="active" data-michi="todos" onclick="cambiarFiltroCatMichi(this)">Con Michis</button>
+              <button data-michi="sin" onclick="cambiarFiltroCatMichi(this)">Sin Michis</button>
+              <button data-michi="solo" onclick="cambiarFiltroCatMichi(this)">Solo Michis</button>
+            </div>
+          </div>
+
+          <div id="catSummaryBar" class="cat-summary-bar"></div>
+          <div id="listaCategorias"></div>
+        </div>
+      </section>
+
+      <!-- 3. MOVIMIENTOS -->
       <section id="tabMovimientos" class="tab-pane">
         <div class="card">
           <div class="card-header">
@@ -857,7 +1027,7 @@
         </div>
       </section>
 
-      <!-- 3. TARJETAS / TC -->
+      <!-- 4. TARJETAS / TC -->
       <section id="tabTarjetas" class="tab-pane">
         <div class="card">
           <div class="card-header">
@@ -871,32 +1041,21 @@
         </div>
       </section>
 
-      <!-- 4. PRÉSTAMOS -->
+      <!-- 5. PRÉSTAMOS -->
       <section id="tabPrestamos" class="tab-pane">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">Préstamos</h2>
+            <div>
+              <h2 class="card-title">Préstamos y cuotas</h2>
+              <div class="subnote">Si un préstamo tiene cuotas en <strong>mc.prestamo_cuotas</strong>, puedes marcarlas como pagadas y cobrarlas por WhatsApp de forma individual.</div>
+            </div>
             <button class="btn-sm btn-primary" onclick="abrirModalPrestamo()">+ Nuevo Préstamo</button>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Persona</th>
-                  <th>Concepto</th>
-                  <th>Fecha</th>
-                  <th>Estado</th>
-                  <th style="text-align:right;">Monto</th>
-                  <th style="text-align:right;">Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="tbodyPrestamos"></tbody>
-            </table>
-          </div>
+          <div id="listaPrestamos"></div>
         </div>
       </section>
 
-      <!-- 5. PERSONAS -->
+      <!-- 6. PERSONAS -->
       <section id="tabPersonas" class="tab-pane">
         <div class="card">
           <div class="card-header">
@@ -921,12 +1080,12 @@
         </div>
       </section>
 
-      <!-- 6. CONFIG -->
+      <!-- 7. CONFIG -->
       <section id="tabConfig" class="tab-pane">
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Espacio y sesión</h2>
-            <span class="badge badge-copper">esquema mc · v07</span>
+            <span class="badge badge-copper">esquema mc · v08</span>
           </div>
           <div class="grid-2">
             <div class="field">
@@ -955,9 +1114,13 @@
               <input type="text" id="cfgGeminiModel" value="gemini-3.5-flash-lite" placeholder="gemini-3.5-flash-lite" />
             </div>
           </div>
+          <div class="field">
+            <label>Reglas de lectura (prompt_boletas)</label>
+            <textarea id="cfgPromptBoletas" rows="4" placeholder="Se carga automáticamente desde mc.configuracion.prompt_boletas..."></textarea>
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-primary btn-sm" onclick="guardarGeminiKey()">Guardar configuración</button>
-            <button class="btn-sm btn-ghost" onclick="toggleClaveGemini()">Mostrar / Ocultar</button>
+            <button class="btn-sm btn-ghost" onclick="toggleClaveGemini()">Mostrar / Ocultar API Key</button>
           </div>
         </div>
 
@@ -978,7 +1141,7 @@
     <button class="fab-ia" onclick="abrirModalIA('general')">Escanear IA</button>
   </div>
 
-  <!-- MODAL: GASTO (NUEVO / EDITAR) -->
+  <!-- MODAL: GASTO (NUEVO / EDITAR + REPARTO EDITABLE) -->
   <div id="modalGasto" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -987,12 +1150,12 @@
       </div>
       <div class="field">
         <label>Concepto</label>
-        <input type="text" id="gastoConcepto" placeholder="Ej: Luz Frontel, Mundo internet" />
+        <input type="text" id="gastoConcepto" placeholder="Ej: Ripley Crédito, Luz Frontel, Mundo internet" />
       </div>
       <div class="grid-2">
         <div class="field">
           <label>Monto (CLP)</label>
-          <input type="number" id="gastoMonto" placeholder="44500" oninput="actualizarPreviewReparto()" />
+          <input type="number" id="gastoMonto" placeholder="142000" oninput="actualizarPreviewReparto()" />
         </div>
         <div class="field">
           <label>Fecha</label>
@@ -1015,7 +1178,7 @@
       <div class="grid-2">
         <div class="field">
           <label>Comercio (opcional)</label>
-          <input type="text" id="gastoComercio" placeholder="Ej: Lider, Mundo, Frontel" />
+          <input type="text" id="gastoComercio" placeholder="Ej: Ripley, Lider, Mundo" />
         </div>
         <div class="field">
           <label>Tipo</label>
@@ -1031,26 +1194,36 @@
         <input type="text" id="gastoNota" placeholder="Detalle extra..." />
       </div>
 
-      <!-- Reparto nuevo -->
+      <!-- Repartos existentes al editar -->
+      <div id="bloqueRepartosEdit" class="split-box" style="display:none;margin-bottom:8px;">
+        <div class="subnote" style="margin-bottom:6px;color:var(--copper);font-weight:600;">Repartos guardados en esta cuenta</div>
+        <div id="listaRepartosEdit"></div>
+      </div>
+
+      <!-- Reparto nuevo (también visible al editar para agregar personas) -->
       <div id="bloqueReparto" class="split-box">
         <label class="split-check">
           <input type="checkbox" id="gastoRepartir" onchange="toggleReparto()" />
-          <strong>Repartir este gasto con otras personas</strong>
+          <strong id="lblRepartoCheck">Repartir este gasto con otras personas</strong>
         </label>
         <div id="panelReparto" style="display:none;margin-top:10px;">
-          <label class="split-check muted">
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;">
+            <label class="split-check muted">
+              <input type="radio" name="modoReparto" value="igual" checked onchange="cambiarModoReparto()" />
+              Partes iguales
+            </label>
+            <label class="split-check muted">
+              <input type="radio" name="modoReparto" value="manual" onchange="cambiarModoReparto()" />
+              Montos personalizados
+            </label>
+          </div>
+          <label class="split-check muted" id="wrapIncluirme">
             <input type="checkbox" id="gastoIncluirme" checked onchange="actualizarPreviewReparto()" />
-            Incluirme a mí (tu parte no genera deuda; no te agregues también como persona)
+            Incluirme a mí (tu parte no genera deuda; desmárcalo si toda la cuenta la pagan otros)
           </label>
           <div id="splitPersonasLista" class="split-personas"></div>
           <div id="splitPreview" class="subnote" style="margin-top:8px;color:var(--copper);"></div>
         </div>
-      </div>
-
-      <!-- Repartos existentes al editar -->
-      <div id="bloqueRepartosEdit" class="split-box" style="display:none;">
-        <div class="subnote" style="margin-bottom:6px;color:var(--copper);font-weight:600;">Repartos guardados en esta cuenta</div>
-        <div id="listaRepartosEdit"></div>
       </div>
 
       <div class="modal-foot">
@@ -1156,7 +1329,7 @@
     </div>
   </div>
 
-  <!-- MODAL: PRÉSTAMO (NUEVO / EDITAR) -->
+  <!-- MODAL: PRÉSTAMO (NUEVO / EDITAR + CUOTAS) -->
   <div id="modalPrestamo" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1169,16 +1342,16 @@
       </div>
       <div class="field">
         <label>Concepto</label>
-        <input type="text" id="prestamoConcepto" placeholder="Ej: Asado, transferencia, compra" />
+        <input type="text" id="prestamoConcepto" placeholder="Ej: Préstamo Mario Remigio" />
       </div>
       <div class="grid-2">
         <div class="field">
-          <label>Monto (CLP)</label>
-          <input type="number" id="prestamoMonto" placeholder="50000" />
+          <label>Monto total (CLP)</label>
+          <input type="number" id="prestamoMonto" placeholder="100000" oninput="actualizarPreviewCuotas()" />
         </div>
         <div class="field">
           <label>Fecha entrega</label>
-          <input type="date" id="prestamoFecha" />
+          <input type="date" id="prestamoFecha" onchange="actualizarPreviewCuotas()" />
         </div>
       </div>
       <div class="grid-2">
@@ -1191,9 +1364,44 @@
         </div>
         <div class="field">
           <label>Nota (opcional)</label>
-          <input type="text" id="prestamoNota" placeholder="Ej: Paga a fin de mes" />
+          <input type="text" id="prestamoNota" placeholder="Ej: Paga fin de mes" />
         </div>
       </div>
+
+      <!-- Generador automático de cuotas -->
+      <div id="bloqueCuotas" class="split-box">
+        <label class="split-check">
+          <input type="checkbox" id="prestamoUsarCuotas" onchange="toggleCuotasPrestamo()" />
+          <strong>Dividir en cuotas con fecha de cobro</strong>
+        </label>
+        <div id="panelCuotas" style="display:none;margin-top:10px;">
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:8px;">
+              <label>N° de cuotas</label>
+              <input type="number" id="prestamoNumCuotas" min="2" max="36" value="3" oninput="actualizarPreviewCuotas()" />
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label>Primer mes de cobro</label>
+              <input type="month" id="prestamoPrimerMes" onchange="actualizarPreviewCuotas()" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:6px;">
+              <label>Regla de vencimiento</label>
+              <select id="prestamoReglaDia" onchange="toggleDiaFijoCuota()">
+                <option value="fin_mes">Último día del mes</option>
+                <option value="dia_fijo">Día fijo</option>
+              </select>
+            </div>
+            <div class="field" id="wrapDiaFijoCuota" style="display:none;margin-bottom:6px;">
+              <label>Día del mes (1–28)</label>
+              <input type="number" id="prestamoDiaFijo" min="1" max="28" value="15" oninput="actualizarPreviewCuotas()" />
+            </div>
+          </div>
+          <div id="cuotasPreview" class="subnote" style="color:var(--copper);margin-top:4px;"></div>
+        </div>
+      </div>
+
       <div class="modal-foot">
         <button class="btn-ghost" onclick="cerrarModal('modalPrestamo')">Cancelar</button>
         <button class="btn-primary" onclick="guardarPrestamo()">Guardar</button>
@@ -1246,7 +1454,7 @@
       </div>
       <div class="field">
         <label>Nota opcional</label>
-        <input type="text" id="iaNota" placeholder="Ej: cartola TC diciembre, compras Mercado Libre..." />
+        <input type="text" id="iaNota" placeholder="Ej: boletas Lider débito, cartola TC diciembre..." />
       </div>
       <div id="iaStatus" class="muted" style="margin-bottom:10px;"></div>
       <div id="iaResultado"></div>
@@ -1260,7 +1468,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v07";
+    const APP_VERSION = "v08";
     const SUPABASE_URL = "https://tnfalnmqbiotppnkjssf.supabase.co";
     const SUPABASE_KEY = "sb_publishable_KfCRY6GKnj9CIrPqt3kaMQ_DR3sfVBB";
     const TC_MARKER = "[[TC_DETALLE]]";
@@ -1278,6 +1486,17 @@
       "Otros"
     ];
 
+    const CAT_META = {
+      "Supermercado":       { icon: "🛒", color: "#34D399" },
+      "Gasto Michis":       { icon: "🐱", color: "#FBBF24" },
+      "Cuentas Básicas":    { icon: "💡", color: "#60A5FA" },
+      "Hogar y Mantención": { icon: "🏠", color: "#A78BFA" },
+      "Transporte / Auto":  { icon: "🚗", color: "#38BDF8" },
+      "Personal":           { icon: "👤", color: "#F472B6" },
+      "Tarjeta de Crédito": { icon: "💳", color: "#D9824A" },
+      "Otros":              { icon: "📦", color: "#9CA3AF" }
+    };
+
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       db: { schema: "mc" }
     });
@@ -1288,13 +1507,20 @@
       espacioId: null,
       personas: [],
       gastos: [],
+      gastoItems: [],
       ingresos: [],
       prestamos: [],
+      prestamoCuotas: [],
       repartos: [],
+      comprasPorCategoria: [],
       configRowId: null,
       geminiKey: "",
       geminiModel: "gemini-3.5-flash-lite",
+      promptBoletas: "",
       subFiltroMov: "todos",
+      catFiltroOrigen: "todos",
+      catFiltroMichi: "todos",
+      catAbiertas: new Set(),
       iaMode: "general",
       iaDraft: [],
       lastIaBatch: null,
@@ -1333,7 +1559,7 @@
       if (c.includes("cuenta") || c.includes("luz") || c.includes("agua") || c.includes("internet") || c.includes("gas")) return "Cuentas Básicas";
       if (c.includes("hogar") || c.includes("casa") || c.includes("mantenc")) return "Hogar y Mantención";
       if (c.includes("tarjeta") || c.includes("credito")) return "Tarjeta de Crédito";
-      if (c.includes("person") || c.includes("vestuario") || c.includes("ropa") || c.includes("tecno") || c.includes("cuidado")) return "Personal";
+      if (c.includes("person") || c.includes("vestuario") || c.includes("ropa") || c.includes("tecno") || c.includes("cuidado") || c.includes("regalo")) return "Personal";
       return "Otros";
     }
 
@@ -1346,6 +1572,30 @@
       } catch {
         return null;
       }
+    }
+
+    function ultimoDiaDelMes(anio, mes1a12) {
+      return new Date(anio, mes1a12, 0).getDate();
+    }
+
+    function generarPlanCuotas(montoTotal, numCuotas, primerMesYYYYMM, reglaDia, diaFijo) {
+      const cuotas = [];
+      const n = Math.max(2, Math.min(36, parseInt(numCuotas || 2, 10)));
+      const base = Math.floor(montoTotal / n);
+      const resto = Math.round(montoTotal) - base * n;
+      const [y0, m0] = String(primerMesYYYYMM || hoyISO().slice(0, 7)).split("-").map(Number);
+
+      for (let i = 0; i < n; i++) {
+        const totalMeses = (y0 * 12 + (m0 - 1)) + i;
+        const y = Math.floor(totalMeses / 12);
+        const m = (totalMeses % 12) + 1;
+        const maxDia = ultimoDiaDelMes(y, m);
+        const dia = reglaDia === "dia_fijo" ? Math.min(Math.max(1, parseInt(diaFijo || 15, 10)), maxDia) : maxDia;
+        const fecha_vencimiento = `${y}-${String(m).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+        const monto_cuota = i === n - 1 ? base + resto : base;
+        cuotas.push({ numero_cuota: i + 1, total_cuotas: n, fecha_vencimiento, monto_cuota, estado: "pendiente" });
+      }
+      return cuotas;
     }
 
     function alerta(msg, tipo = "ok") {
@@ -1367,6 +1617,8 @@
       document.getElementById(tabId).classList.add("active");
       if (tabId === "tabTarjetas") renderTarjetas();
       if (tabId === "tabMovimientos") renderMovimientos();
+      if (tabId === "tabCategorias") renderCategorias();
+      if (tabId === "tabPrestamos") renderPrestamos();
     }
 
     function irTab(tabId) {
@@ -1375,10 +1627,24 @@
     }
 
     function cambiarFiltroMov(btn) {
-      document.querySelectorAll(".segmented button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#tabMovimientos .segmented button").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       state.subFiltroMov = btn.dataset.sub;
       renderMovimientos();
+    }
+
+    function cambiarFiltroCatOrigen(btn) {
+      document.querySelectorAll("#segCatOrigen button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.catFiltroOrigen = btn.dataset.origen;
+      renderCategorias();
+    }
+
+    function cambiarFiltroCatMichi(btn) {
+      document.querySelectorAll("#segCatMichi button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.catFiltroMichi = btn.dataset.michi;
+      renderCategorias();
     }
 
     /* ---------- UNDO / ROLLBACK ---------- */
@@ -1506,13 +1772,16 @@
       const espActivo = state.espacios.find(e => e.id === state.espacioId);
       document.getElementById("lblEspacioActivo").textContent = espActivo?.nombre || "Sin espacio";
 
-      const [rPer, rGas, rIng, rPre, rCfg, rRep] = await Promise.all([
+      const [rPer, rGas, rItems, rIng, rPre, rCuo, rCfg, rRep, rCatV] = await Promise.all([
         sb.from("personas").select("*").eq("espacio_id", state.espacioId).order("creado_en", { ascending: true }),
         sb.from("gastos").select("*").eq("espacio_id", state.espacioId).order("fecha", { ascending: false }),
+        sb.from("gasto_items").select("*"),
         sb.from("ingresos").select("*").eq("espacio_id", state.espacioId).order("fecha_esperada", { ascending: false }),
         sb.from("prestamos").select("*").eq("espacio_id", state.espacioId).order("fecha_entrega", { ascending: false }),
+        sb.from("prestamo_cuotas").select("*").order("numero_cuota", { ascending: true }),
         sb.from("configuracion").select("*").eq("espacio_id", state.espacioId).limit(1),
-        sb.from("gasto_repartos").select("*")
+        sb.from("gasto_repartos").select("*"),
+        sb.from("v_compras_por_categoria").select("*").eq("espacio_id", state.espacioId)
       ]);
 
       if (rPer.error) alerta("personas: " + rPer.error.message, "err");
@@ -1521,21 +1790,28 @@
       if (rGas.error) alerta("gastos: " + rGas.error.message, "err");
       else state.gastos = rGas.data || [];
 
+      const gastosIds = new Set(state.gastos.map(g => g.id));
+      state.gastoItems = rItems.error ? [] : (rItems.data || []).filter(it => gastosIds.has(it.gasto_id));
+      state.repartos = rRep.error ? [] : (rRep.data || []).filter(r => gastosIds.has(r.gasto_id));
+
       if (rIng.error) alerta("ingresos: " + rIng.error.message, "err");
       else state.ingresos = rIng.data || [];
 
       if (rPre.error) alerta("prestamos: " + rPre.error.message, "err");
       else state.prestamos = rPre.data || [];
 
-      const gastosIds = new Set(state.gastos.map(g => g.id));
-      state.repartos = rRep.error ? [] : (rRep.data || []).filter(r => gastosIds.has(r.gasto_id));
+      const prestamosIds = new Set(state.prestamos.map(p => p.id));
+      state.prestamoCuotas = rCuo.error ? [] : (rCuo.data || []).filter(c => prestamosIds.has(c.prestamo_id));
+      state.comprasPorCategoria = rCatV.error ? [] : (rCatV.data || []);
 
       if (!rCfg.error && rCfg.data && rCfg.data.length > 0) {
         state.configRowId = rCfg.data[0].id;
         state.geminiKey = rCfg.data[0].gemini_api_key || "";
         state.geminiModel = rCfg.data[0].gemini_model || "gemini-3.5-flash-lite";
+        state.promptBoletas = rCfg.data[0].prompt_boletas || "";
         document.getElementById("cfgGeminiKey").value = state.geminiKey;
         document.getElementById("cfgGeminiModel").value = state.geminiModel;
+        document.getElementById("cfgPromptBoletas").value = state.promptBoletas;
       } else {
         state.configRowId = null;
       }
@@ -1557,10 +1833,18 @@
       return p?.apodo || p?.nombre || "Persona";
     };
 
+    function saldoPrestamo(p) {
+      const cuotas = state.prestamoCuotas.filter(c => c.prestamo_id === p.id);
+      if (cuotas.length > 0) {
+        return cuotas.filter(c => c.estado !== "pagado").reduce((a, c) => a + Number(c.monto_cuota || 0), 0);
+      }
+      return String(p.estado || "activo").toLowerCase() === "activo" ? Number(p.monto_original || 0) : 0;
+    }
+
     function deudaPorPersona(personaId) {
       const pre = state.prestamos
-        .filter(p => p.persona_id === personaId && String(p.estado || "activo").toLowerCase() === "activo")
-        .reduce((a, p) => a + Number(p.monto_original || 0), 0);
+        .filter(p => p.persona_id === personaId)
+        .reduce((a, p) => a + saldoPrestamo(p), 0);
       const rep = state.repartos
         .filter(r => r.persona_id === personaId && String(r.estado || "pendiente").toLowerCase() === "pendiente")
         .reduce((a, r) => a + Number(r.monto_asignado || 0), 0);
@@ -1569,6 +1853,7 @@
 
     function renderTodo() {
       renderResumen();
+      renderCategorias();
       renderMovimientos();
       renderTarjetas();
       renderPrestamos();
@@ -1587,12 +1872,51 @@
       const gasPendiente = gastosMes.filter(g => g.estado !== "pagado").reduce((a, x) => a + Number(x.monto_total || 0), 0);
       const balanceReal = ingRecibido - gasPagado;
 
-      const prestamosActivos = state.prestamos.filter(p => String(p.estado || "activo").toLowerCase() === "activo");
-      const repartosPend = state.repartos.filter(r => String(r.estado || "pendiente").toLowerCase() === "pendiente");
+      const porPersona = new Map();
+      const addDeuda = (personaId, entry) => {
+        if (!porPersona.has(personaId)) porPersona.set(personaId, { id: personaId, nombre: nombrePersona(personaId), total: 0, items: [] });
+        const d = porPersona.get(personaId);
+        d.total += entry.monto;
+        d.items.push(entry);
+      };
 
-      const totalCobrar =
-        prestamosActivos.reduce((a, p) => a + Number(p.monto_original || 0), 0) +
-        repartosPend.reduce((a, r) => a + Number(r.monto_asignado || 0), 0);
+      let totalItemsCobro = 0;
+      state.prestamos.forEach(p => {
+        const cuotas = state.prestamoCuotas.filter(c => c.prestamo_id === p.id);
+        if (cuotas.length > 0) {
+          cuotas.filter(c => c.estado !== "pagado").forEach(c => {
+            totalItemsCobro++;
+            addDeuda(p.persona_id, {
+              tabla: "prestamo_cuotas",
+              id: c.id,
+              prestamoId: p.id,
+              label: `Cuota ${c.numero_cuota}/${c.total_cuotas} · ${p.concepto || "Préstamo"} (vence ${c.fecha_vencimiento})`,
+              monto: Number(c.monto_cuota || 0)
+            });
+          });
+        } else if (String(p.estado || "activo").toLowerCase() === "activo") {
+          totalItemsCobro++;
+          addDeuda(p.persona_id, {
+            tabla: "prestamos",
+            id: p.id,
+            label: `Préstamo: ${p.concepto || "-"}`,
+            monto: Number(p.monto_original || 0)
+          });
+        }
+      });
+
+      state.repartos.filter(r => String(r.estado || "pendiente").toLowerCase() === "pendiente").forEach(r => {
+        const g = state.gastos.find(x => x.id === r.gasto_id);
+        totalItemsCobro++;
+        addDeuda(r.persona_id, {
+          tabla: "gasto_repartos",
+          id: r.id,
+          label: `Cuenta: ${g?.concepto || "Gasto compartido"}`,
+          monto: Number(r.monto_asignado || 0)
+        });
+      });
+
+      const totalCobrar = Array.from(porPersona.values()).reduce((a, d) => a + d.total, 0);
 
       document.getElementById("kpiIngresos").textContent = clp(ingRecibido);
       document.getElementById("kpiIngresosSub").textContent = `Por recibir: ${clp(ingPendiente)}`;
@@ -1604,7 +1928,6 @@
       kpiBal.className = "kpi-value " + (balanceReal >= 0 ? "text-green" : "text-red");
 
       document.getElementById("kpiPorCobrar").textContent = clp(totalCobrar);
-      const totalItemsCobro = prestamosActivos.length + repartosPend.length;
       document.getElementById("kpiPorCobrarSub").textContent = `${totalItemsCobro} ítem(s) pendiente(s)`;
       document.getElementById("badgeDeudores").textContent = `${totalItemsCobro} pendiente(s)`;
 
@@ -1612,31 +1935,6 @@
       if (totalItemsCobro === 0) {
         cont.innerHTML = `<div class="empty-state">Nadie te debe plata hoy. Todo al día.</div>`;
       } else {
-        const porPersona = new Map();
-        const addDeuda = (personaId, entry) => {
-          if (!porPersona.has(personaId)) porPersona.set(personaId, { id: personaId, nombre: nombrePersona(personaId), total: 0, items: [] });
-          const d = porPersona.get(personaId);
-          d.total += entry.monto;
-          d.items.push(entry);
-        };
-
-        prestamosActivos.forEach(p => addDeuda(p.persona_id, {
-          tabla: "prestamos",
-          id: p.id,
-          label: `Préstamo: ${p.concepto || "-"}`,
-          monto: Number(p.monto_original || 0)
-        }));
-
-        repartosPend.forEach(r => {
-          const g = state.gastos.find(x => x.id === r.gasto_id);
-          addDeuda(r.persona_id, {
-            tabla: "gasto_repartos",
-            id: r.id,
-            label: `Cuenta: ${g?.concepto || "Gasto compartido"}`,
-            monto: Number(r.monto_asignado || 0)
-          });
-        });
-
         cont.innerHTML = Array.from(porPersona.values()).map(d => {
           const waText = d.items.map(it => `${it.label} (${clp(it.monto)})`).join("\n- ");
           return `
@@ -1654,7 +1952,8 @@
                   <span class="muted">${esc(it.label)}</span>
                   <div style="display:flex;align-items:center;gap:8px;">
                     <span>${clp(it.monto)}</span>
-                    <button class="btn-sm btn-ghost" onclick="marcarCobroPagado('${it.tabla}', '${it.id}')">Pagado</button>
+                    <button class="btn-sm btn-ok" title="Copiar cobro solo de este ítem" onclick="copiarWA('${esc(d.nombre)}', ${Math.round(it.monto)}, '${encodeURIComponent(it.label)}')">WA</button>
+                    <button class="btn-sm btn-ghost" onclick="marcarCobroPagado('${it.tabla}', '${it.id}', '${it.prestamoId || ""}')">Pagado</button>
                   </div>
                 </div>
               `).join("")}
@@ -1686,9 +1985,20 @@
         }).join("");
     }
 
-    async function marcarCobroPagado(tabla, id) {
-      const { error } = await sb.from(tabla).update({ estado: "pagado" }).eq("id", id);
+    async function marcarCobroPagado(tabla, id, prestamoId = "") {
+      const payload = tabla === "prestamo_cuotas"
+        ? { estado: "pagado", fecha_pago: hoyISO() }
+        : { estado: "pagado" };
+      const { error } = await sb.from(tabla).update(payload).eq("id", id);
       if (error) return alerta("Error actualizando cobro: " + error.message, "err");
+
+      if (tabla === "prestamo_cuotas" && prestamoId) {
+        const restantes = state.prestamoCuotas.filter(c => c.prestamo_id === prestamoId && c.id !== id && c.estado !== "pagado");
+        if (restantes.length === 0) {
+          await sb.from("prestamos").update({ estado: "pagado" }).eq("id", prestamoId);
+        }
+      }
+
       alerta("Pago marcado como recibido.");
       await cargarTodo();
     }
@@ -1697,13 +2007,18 @@
       if (!confirm(`¿Marcar como pagado TODO lo pendiente de ${nombre} (${clp(total)})?`)) return;
 
       const preIds = state.prestamos
-        .filter(p => p.persona_id === personaId && String(p.estado || "activo").toLowerCase() === "activo")
+        .filter(p => p.persona_id === personaId)
         .map(p => p.id);
       const repIds = state.repartos
         .filter(r => r.persona_id === personaId && String(r.estado || "pendiente").toLowerCase() === "pendiente")
         .map(r => r.id);
 
       if (preIds.length > 0) {
+        const cuotasIds = state.prestamoCuotas.filter(c => preIds.includes(c.prestamo_id) && c.estado !== "pagado").map(c => c.id);
+        if (cuotasIds.length > 0) {
+          const { error: ec } = await sb.from("prestamo_cuotas").update({ estado: "pagado", fecha_pago: hoyISO() }).in("id", cuotasIds);
+          if (ec) return alerta("Error saldando cuotas: " + ec.message, "err");
+        }
         const { error } = await sb.from("prestamos").update({ estado: "pagado" }).in("id", preIds);
         if (error) return alerta("Error saldando préstamos: " + error.message, "err");
       }
@@ -1723,6 +2038,142 @@
       const extraBank = bank ? `\n\nDatos de transferencia:\n${bank}` : "";
       navigator.clipboard.writeText(`Hola ${nombre}, te paso el detalle pendiente (${mes}):\n- ${det}\n*Total a transferir: ${clp(total)}*${extraBank}`);
       alerta(`Resumen de ${nombre} copiado.`);
+    }
+
+    /* ---------- RENDER: CATEGORÍAS (ACORDEÓN v08) ---------- */
+    function construirDetalleCategorias(mes) {
+      const items = [];
+      const gastosMes = state.gastos.filter(g => enMes(fechaGasto(g), mes) || String(g.periodo_mes || "").trim() === mes);
+
+      gastosMes.forEach(g => {
+        const tcItems = parseNotaTC(g.nota);
+        if (tcItems && tcItems.length > 0) {
+          tcItems.forEach(it => {
+            const cat = normalizarCategoria(it.categoria);
+            items.push({
+              fecha: it.fecha || fechaGasto(g),
+              concepto: it.concepto || g.concepto || "-",
+              sub: it.nota ? `${it.nota} · TC` : (g.concepto || "Tarjeta de Crédito"),
+              categoria: cat,
+              es_michi: cat === "Gasto Michis",
+              origen: "tc",
+              monto: Number(it.monto || 0)
+            });
+          });
+          return;
+        }
+
+        const gItems = state.gastoItems.filter(it => it.gasto_id === g.id);
+        if (gItems.length > 0) {
+          gItems.forEach(it => {
+            const cat = normalizarCategoria(it.categoria);
+            items.push({
+              fecha: fechaGasto(g),
+              concepto: it.descripcion_limpia || it.descripcion_boleta || "-",
+              sub: `${g.comercio || g.concepto || "Boleta"} · x${it.cantidad || 1}`,
+              categoria: cat,
+              es_michi: Boolean(it.es_michi) || cat === "Gasto Michis",
+              origen: "debito",
+              monto: Number(it.subtotal || 0)
+            });
+          });
+          return;
+        }
+
+        const cat = normalizarCategoria(g.categoria);
+        items.push({
+          fecha: fechaGasto(g),
+          concepto: g.concepto || "-",
+          sub: [g.comercio, g.nota].filter(Boolean).join(" · "),
+          categoria: cat,
+          es_michi: Boolean(g.es_michi) || cat === "Gasto Michis",
+          origen: cat === "Tarjeta de Crédito" ? "tc" : "debito",
+          monto: Number(g.monto_total || 0)
+        });
+      });
+
+      return items;
+    }
+
+    function toggleCatCard(catKey) {
+      if (state.catAbiertas.has(catKey)) state.catAbiertas.delete(catKey);
+      else state.catAbiertas.add(catKey);
+      renderCategorias();
+    }
+
+    function renderCategorias() {
+      const mes = document.getElementById("filtroMes").value;
+      const todosItems = construirDetalleCategorias(mes);
+
+      const filtrados = todosItems.filter(it => {
+        if (state.catFiltroOrigen === "debito" && it.origen !== "debito") return false;
+        if (state.catFiltroOrigen === "tc" && it.origen !== "tc") return false;
+        if (state.catFiltroMichi === "sin" && it.es_michi) return false;
+        if (state.catFiltroMichi === "solo" && !it.es_michi) return false;
+        return true;
+      });
+
+      const totalMes = filtrados.reduce((a, x) => a + x.monto, 0);
+      document.getElementById("catTotalMes").textContent = clp(totalMes);
+
+      const porCat = new Map();
+      filtrados.forEach(it => {
+        if (!porCat.has(it.categoria)) porCat.set(it.categoria, { cat: it.categoria, total: 0, items: [] });
+        const grp = porCat.get(it.categoria);
+        grp.total += it.monto;
+        grp.items.push(it);
+      });
+
+      const ordenadas = Array.from(porCat.values()).sort((a, b) => b.total - a.total);
+      const bar = document.getElementById("catSummaryBar");
+      const cont = document.getElementById("listaCategorias");
+
+      if (ordenadas.length === 0 || totalMes <= 0) {
+        bar.innerHTML = "";
+        cont.innerHTML = `<div class="empty-state">No hay compras registradas para este filtro en ${esc(mes)}.</div>`;
+        return;
+      }
+
+      bar.innerHTML = ordenadas.map(g => {
+        const meta = CAT_META[g.cat] || CAT_META["Otros"];
+        const pct = (g.total / totalMes) * 100;
+        return `<div class="cat-summary-seg" title="${esc(g.cat)}: ${clp(g.total)} (${Math.round(pct)}%)" style="width:${pct}%;background:${meta.color};"></div>`;
+      }).join("");
+
+      cont.innerHTML = ordenadas.map(g => {
+        const meta = CAT_META[g.cat] || CAT_META["Otros"];
+        const pct = totalMes > 0 ? (g.total / totalMes) * 100 : 0;
+        const open = state.catAbiertas.has(g.cat);
+        const detSorted = [...g.items].sort((a, b) => b.fecha.localeCompare(a.fecha));
+        return `
+          <div class="cat-card ${open ? "open" : ""}">
+            <div class="cat-head" onclick="toggleCatCard('${esc(g.cat)}')">
+              <div class="cat-row-top">
+                <div class="cat-title"><span>${meta.icon}</span><span>${esc(g.cat)}</span></div>
+                <div class="cat-amount" style="color:${meta.color};">${clp(g.total)}</div>
+              </div>
+              <div class="cat-progress-bg">
+                <div class="cat-progress-fill" style="width:${Math.max(2, pct)}%;background:${meta.color};"></div>
+              </div>
+              <div class="cat-row-meta">
+                <span>${Math.round(pct)}% · ${g.items.length} ítem${g.items.length === 1 ? "" : "s"}</span>
+                <span>${open ? "Ocultar detalle ▴" : "Ver detalle ▾"}</span>
+              </div>
+            </div>
+            <div class="cat-body">
+              ${detSorted.map(it => `
+                <div class="cat-item-row">
+                  <div>
+                    <div style="font-weight:600;">${esc(it.concepto)}</div>
+                    <div class="subnote">${esc(it.fecha)}${it.sub ? " · " + esc(it.sub) : ""}</div>
+                  </div>
+                  <div style="font-weight:700;white-space:nowrap;">${clp(it.monto)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     /* ---------- RENDER: MOVIMIENTOS ---------- */
@@ -1966,35 +2417,75 @@
       await cargarTodo();
     }
 
-    /* ---------- RENDER: PRÉSTAMOS ---------- */
+    /* ---------- RENDER: PRÉSTAMOS + CUOTAS ---------- */
     function renderPrestamos() {
-      const tb = document.getElementById("tbodyPrestamos");
+      const cont = document.getElementById("listaPrestamos");
       if (state.prestamos.length === 0) {
-        tb.innerHTML = `<tr><td colspan="6" class="empty-state">Sin préstamos registrados.</td></tr>`;
+        cont.innerHTML = `<div class="empty-state">Sin préstamos registrados.</div>`;
         return;
       }
-      tb.innerHTML = state.prestamos.map(p => {
-        const activo = String(p.estado || "activo").toLowerCase() === "activo";
+
+      cont.innerHTML = state.prestamos.map(p => {
+        const cuotas = state.prestamoCuotas.filter(c => c.prestamo_id === p.id).sort((a, b) => a.numero_cuota - b.numero_cuota);
+        const saldo = saldoPrestamo(p);
+        const activo = saldo > 0 || String(p.estado || "activo").toLowerCase() === "activo";
+        const persona = nombrePersona(p.persona_id);
+
         return `
-          <tr>
-            <td style="font-weight:600;">${esc(nombrePersona(p.persona_id))}</td>
-            <td>
-              <div>${esc(p.concepto || "-")}</div>
-              ${p.nota ? `<div class="subnote">${esc(p.nota)}</div>` : ""}
-            </td>
-            <td class="muted">${esc(fechaPrestamo(p))}</td>
-            <td><span class="badge ${activo ? "badge-amber" : "badge-green"}">${activo ? "Activo" : "Pagado"}</span></td>
-            <td style="text-align:right;font-weight:700;">${clp(p.monto_original)}</td>
-            <td>
-              <div class="actions-cell">
+          <div class="debtor-card">
+            <div class="debtor-head">
+              <div>
+                <strong style="font-size:1rem;">${esc(persona)} · ${esc(p.concepto || "Préstamo")}</strong>
+                <div class="subnote">${esc(fechaPrestamo(p))}${cuotas.length ? ` · ${cuotas.length} cuotas` : ""}${p.nota ? ` · ${esc(p.nota)}` : ""}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="badge ${activo ? "badge-amber" : "badge-green"}">${activo ? `Pendiente: ${clp(saldo)}` : "Pagado"}</span>
+                <strong class="text-copper">${clp(p.monto_original)}</strong>
                 <button class="btn-sm btn-ghost" onclick="editarPrestamo('${p.id}')">Editar</button>
-                <button class="btn-sm ${activo ? "btn-ok" : "btn-ghost"}" onclick="togglePrestamo('${p.id}', '${activo ? "pagado" : "activo"}')">${activo ? "Pagado" : "Reactivar"}</button>
+                ${cuotas.length === 0 ? `<button class="btn-sm ${activo ? "btn-ok" : "btn-ghost"}" onclick="togglePrestamo('${p.id}', '${activo ? "pagado" : "activo"}')">${activo ? "Pagado" : "Reactivar"}</button>` : ""}
                 <button class="btn-sm btn-danger" onclick="eliminarRegistro('prestamos', '${p.id}')">X</button>
               </div>
-            </td>
-          </tr>
+            </div>
+            ${cuotas.length > 0 ? `
+              <div class="cuota-list">
+                ${cuotas.map(c => {
+                  const pag = c.estado === "pagado";
+                  const waLabel = `Cuota ${c.numero_cuota}/${c.total_cuotas} · ${p.concepto || "Préstamo"} (vence ${c.fecha_vencimiento})`;
+                  return `
+                    <div class="cuota-row">
+                      <div>
+                        <strong>Cuota ${c.numero_cuota}/${c.total_cuotas}</strong>
+                        <span class="muted"> · vence ${esc(c.fecha_vencimiento)}</span>
+                        ${pag && c.fecha_pago ? `<span class="subnote"> (pagada ${esc(c.fecha_pago)})</span>` : ""}
+                      </div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-weight:700;">${clp(c.monto_cuota)}</span>
+                        ${!pag ? `<button class="btn-sm btn-ok" onclick="copiarWA('${esc(persona)}', ${Math.round(c.monto_cuota)}, '${encodeURIComponent(waLabel)}')">WA</button>` : ""}
+                        <button class="btn-sm ${pag ? "btn-green" : "btn-ghost"}" onclick="toggleCuotaEstado('${c.id}', '${p.id}', '${pag ? "pendiente" : "pagado"}')">${pag ? "Pagada" : "Marcar pagada"}</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : ""}
+          </div>
         `;
       }).join("");
+    }
+
+    async function toggleCuotaEstado(cuotaId, prestamoId, nuevoEstado) {
+      const payload = nuevoEstado === "pagado"
+        ? { estado: "pagado", fecha_pago: hoyISO() }
+        : { estado: "pendiente", fecha_pago: null };
+      const { error } = await sb.from("prestamo_cuotas").update(payload).eq("id", cuotaId);
+      if (error) return alerta("Error actualizando cuota: " + error.message, "err");
+
+      const otrasPend = state.prestamoCuotas.filter(c => c.prestamo_id === prestamoId && c.id !== cuotaId && c.estado !== "pagado");
+      const todosPagados = nuevoEstado === "pagado" && otrasPend.length === 0;
+      await sb.from("prestamos").update({ estado: todosPagados ? "pagado" : "activo" }).eq("id", prestamoId);
+
+      alerta(nuevoEstado === "pagado" ? "Cuota marcada como pagada." : "Cuota reactivada como pendiente.");
+      await cargarTodo();
     }
 
     async function togglePrestamo(id, nuevoEstado) {
@@ -2030,19 +2521,36 @@
       }).join("");
     }
 
-    /* ---------- MODAL GASTO + REPARTO ---------- */
-    function poblarPersonasReparto(seleccionadasIds = []) {
-      const activas = state.personas.filter(p => p.activo !== false);
+    /* ---------- MODAL GASTO + REPARTO EDITABLE / MANUAL ---------- */
+    function getModoReparto() {
+      return document.querySelector('input[name="modoReparto"]:checked')?.value || "igual";
+    }
+
+    function cambiarModoReparto() {
+      const manual = getModoReparto() === "manual";
+      document.getElementById("wrapIncluirme").style.display = manual ? "none" : "flex";
+      document.querySelectorAll(".inp-reparto-monto").forEach(inp => {
+        inp.style.display = manual ? "block" : "none";
+      });
+      actualizarPreviewReparto();
+    }
+
+    function poblarPersonasReparto(yaAsignadasIds = []) {
+      const activas = state.personas.filter(p => p.activo !== false && !yaAsignadasIds.includes(p.id));
       const cont = document.getElementById("splitPersonasLista");
       if (activas.length === 0) {
-        cont.innerHTML = `<span class="muted">Agrega personas primero en la pestaña Personas.</span>`;
+        cont.innerHTML = `<span class="muted">No hay más personas disponibles para agregar.</span>`;
         return;
       }
+      const manual = getModoReparto() === "manual";
       cont.innerHTML = activas.map(p => `
-        <label class="split-check">
-          <input type="checkbox" class="chk-reparto" value="${p.id}" ${seleccionadasIds.includes(p.id) ? "checked" : ""} onchange="actualizarPreviewReparto()" />
-          ${esc(p.apodo || p.nombre)}
-        </label>
+        <div class="split-persona-row">
+          <label class="split-check">
+            <input type="checkbox" class="chk-reparto" value="${p.id}" onchange="actualizarPreviewReparto()" />
+            ${esc(p.apodo || p.nombre)}
+          </label>
+          <input type="number" class="inp-reparto-monto" data-pid="${p.id}" placeholder="Monto CLP" style="display:${manual ? "block" : "none"};" oninput="actualizarPreviewReparto()" />
+        </div>
       `).join("");
       actualizarPreviewReparto();
     }
@@ -2057,16 +2565,32 @@
       const on = document.getElementById("gastoRepartir").checked;
       if (!on) return;
       const monto = Number(document.getElementById("gastoMonto").value || 0);
-      const sel = document.querySelectorAll(".chk-reparto:checked").length;
-      const incluirYo = document.getElementById("gastoIncluirme").checked;
-      const div = sel + (incluirYo ? 1 : 0);
+      const checks = Array.from(document.querySelectorAll(".chk-reparto:checked"));
       const prev = document.getElementById("splitPreview");
-      if (!monto || sel === 0) {
-        prev.textContent = "Elige al menos 1 persona y un monto.";
+
+      if (checks.length === 0) {
+        prev.textContent = "Elige al menos 1 persona.";
+        return;
+      }
+
+      if (getModoReparto() === "manual") {
+        const suma = checks.reduce((a, ch) => {
+          const inp = document.querySelector(`.inp-reparto-monto[data-pid="${ch.value}"]`);
+          return a + Number(inp?.value || 0);
+        }, 0);
+        const restante = monto - suma;
+        prev.textContent = `Suma asignada: ${clp(suma)} · Restante propio: ${clp(restante)}.`;
+        return;
+      }
+
+      const incluirYo = document.getElementById("gastoIncluirme").checked;
+      const div = checks.length + (incluirYo ? 1 : 0);
+      if (!monto) {
+        prev.textContent = "Ingresa el monto total de la cuenta.";
         return;
       }
       const cuota = Math.round(monto / div);
-      prev.textContent = `Se divide entre ${div}: cada persona te deberá ${clp(cuota)} (total por cobrar: ${clp(cuota * sel)}).`;
+      prev.textContent = `Se divide entre ${div}: cada persona te deberá ${clp(cuota)} (total por cobrar: ${clp(cuota * checks.length)}).`;
     }
 
     function abrirModalGasto() {
@@ -2082,7 +2606,10 @@
       document.getElementById("gastoNota").value = "";
       document.getElementById("gastoRepartir").checked = false;
       document.getElementById("gastoIncluirme").checked = true;
+      document.querySelector('input[name="modoReparto"][value="igual"]').checked = true;
+      document.getElementById("wrapIncluirme").style.display = "flex";
       document.getElementById("panelReparto").style.display = "none";
+      document.getElementById("lblRepartoCheck").textContent = "Repartir este gasto con otras personas";
       document.getElementById("bloqueReparto").style.display = "block";
       document.getElementById("bloqueRepartosEdit").style.display = "none";
       poblarPersonasReparto([]);
@@ -2102,8 +2629,6 @@
       document.getElementById("gastoComercio").value = g.comercio || "";
       document.getElementById("gastoTipo").value = g.tipo || "compra";
       document.getElementById("gastoNota").value = parseNotaTC(g.nota) ? "" : (g.nota || "");
-      document.getElementById("gastoRepartir").checked = false;
-      document.getElementById("bloqueReparto").style.display = "none";
 
       const reps = state.repartos.filter(r => r.gasto_id === id);
       const box = document.getElementById("bloqueRepartosEdit");
@@ -2125,6 +2650,16 @@
         box.style.display = "none";
       }
 
+      document.getElementById("gastoRepartir").checked = false;
+      document.getElementById("panelReparto").style.display = "none";
+      document.querySelector('input[name="modoReparto"][value="igual"]').checked = true;
+      document.getElementById("wrapIncluirme").style.display = "flex";
+      document.getElementById("lblRepartoCheck").textContent = reps.length > 0
+        ? "Agregar otra(s) persona(s) al reparto"
+        : "Repartir este gasto con otras personas";
+      document.getElementById("bloqueReparto").style.display = "block";
+      poblarPersonasReparto(reps.map(r => r.persona_id));
+
       abrirModal("modalGasto");
     }
 
@@ -2143,6 +2678,36 @@
       if (state.editGastoId) editarGasto(state.editGastoId);
     }
 
+    async function insertarRepartosDesdeModal(gastoId, montoTotal) {
+      if (!document.getElementById("gastoRepartir").checked || !gastoId) return;
+      const checks = Array.from(document.querySelectorAll(".chk-reparto:checked"));
+      if (checks.length === 0) return;
+
+      let rows = [];
+      if (getModoReparto() === "manual") {
+        rows = checks.map(ch => {
+          const inp = document.querySelector(`.inp-reparto-monto[data-pid="${ch.value}"]`);
+          const val = Number(inp?.value || 0);
+          return val > 0 ? { gasto_id: gastoId, persona_id: ch.value, monto_asignado: val, estado: "pendiente" } : null;
+        }).filter(Boolean);
+      } else {
+        const incluirYo = document.getElementById("gastoIncluirme").checked;
+        const div = checks.length + (incluirYo ? 1 : 0);
+        const cuota = Math.round(montoTotal / div);
+        rows = checks.map(ch => ({
+          gasto_id: gastoId,
+          persona_id: ch.value,
+          monto_asignado: cuota,
+          estado: "pendiente"
+        }));
+      }
+
+      if (rows.length > 0) {
+        const { error: errRep } = await sb.from("gasto_repartos").insert(rows);
+        if (errRep) alerta("Gasto guardado, pero falló mc.gasto_repartos: " + errRep.message, "err");
+      }
+    }
+
     async function guardarGasto() {
       const concepto = document.getElementById("gastoConcepto").value.trim();
       const monto = Number(document.getElementById("gastoMonto").value);
@@ -2154,7 +2719,6 @@
       let nota = document.getElementById("gastoNota").value.trim() || null;
       if (!concepto || !monto || !fecha) return alerta("Completa concepto, monto y fecha.", "err");
 
-      // Preservar desglose JSON de TC si se edita un resumen TC sin escribir nota nueva
       if (state.editGastoId) {
         const prev = state.gastos.find(x => x.id === state.editGastoId);
         if (prev && parseNotaTC(prev.nota) && !nota) nota = prev.nota;
@@ -2177,27 +2741,12 @@
       if (state.editGastoId) {
         const { error } = await sb.from("gastos").update(payload).eq("id", state.editGastoId);
         if (error) return alerta("Error editando gasto: " + error.message, "err");
+        await insertarRepartosDesdeModal(state.editGastoId, monto);
         alerta("Gasto actualizado.");
       } else {
         const { data: inserted, error } = await sb.from("gastos").insert([payload]).select("id").single();
         if (error) return alerta("Error guardando gasto: " + error.message, "err");
-
-        if (document.getElementById("gastoRepartir").checked && inserted?.id) {
-          const persIds = Array.from(document.querySelectorAll(".chk-reparto:checked")).map(el => el.value);
-          const incluirYo = document.getElementById("gastoIncluirme").checked;
-          if (persIds.length > 0) {
-            const div = persIds.length + (incluirYo ? 1 : 0);
-            const cuota = Math.round(monto / div);
-            const rows = persIds.map(pid => ({
-              gasto_id: inserted.id,
-              persona_id: pid,
-              monto_asignado: cuota,
-              estado: "pendiente"
-            }));
-            const { error: errRep } = await sb.from("gasto_repartos").insert(rows);
-            if (errRep) alerta("Gasto guardado, pero falló mc.gasto_repartos: " + errRep.message, "err");
-          }
-        }
+        await insertarRepartosDesdeModal(inserted?.id, monto);
         alerta("Gasto guardado.");
       }
 
@@ -2266,11 +2815,36 @@
       await cargarTodo();
     }
 
-    /* ---------- MODAL PRÉSTAMO ---------- */
+    /* ---------- MODAL PRÉSTAMO + GENERADOR CUOTAS ---------- */
     function poblarSelectPersonas(targetId, selId) {
       document.getElementById(targetId).innerHTML = state.personas
         .filter(p => p.activo !== false || p.id === selId)
         .map(p => `<option value="${p.id}" ${p.id === selId ? "selected" : ""}>${esc(p.nombre)}${p.apodo ? ` (${esc(p.apodo)})` : ""}</option>`).join("");
+    }
+
+    function toggleCuotasPrestamo() {
+      const on = document.getElementById("prestamoUsarCuotas").checked;
+      document.getElementById("panelCuotas").style.display = on ? "block" : "none";
+      if (on) actualizarPreviewCuotas();
+    }
+
+    function toggleDiaFijoCuota() {
+      const fijo = document.getElementById("prestamoReglaDia").value === "dia_fijo";
+      document.getElementById("wrapDiaFijoCuota").style.display = fijo ? "block" : "none";
+      actualizarPreviewCuotas();
+    }
+
+    function actualizarPreviewCuotas() {
+      if (!document.getElementById("prestamoUsarCuotas").checked) return;
+      const monto = Number(document.getElementById("prestamoMonto").value || 0);
+      const n = document.getElementById("prestamoNumCuotas").value;
+      const primerMes = document.getElementById("prestamoPrimerMes").value || hoyISO().slice(0, 7);
+      const regla = document.getElementById("prestamoReglaDia").value;
+      const diaFijo = document.getElementById("prestamoDiaFijo").value;
+      const prev = document.getElementById("cuotasPreview");
+      if (!monto) { prev.textContent = "Ingresa el monto total."; return; }
+      const plan = generarPlanCuotas(monto, n, primerMes, regla, diaFijo);
+      prev.textContent = plan.map(c => `${c.numero_cuota}/${c.total_cuotas}: ${c.fecha_vencimiento} (${clp(c.monto_cuota)})`).join(" · ");
     }
 
     function abrirModalPrestamo() {
@@ -2281,6 +2855,13 @@
       document.getElementById("prestamoFecha").value = hoyISO();
       document.getElementById("prestamoEstado").value = "activo";
       document.getElementById("prestamoNota").value = "";
+      document.getElementById("prestamoUsarCuotas").checked = false;
+      document.getElementById("panelCuotas").style.display = "none";
+      document.getElementById("bloqueCuotas").style.display = "block";
+      document.getElementById("prestamoNumCuotas").value = 3;
+      document.getElementById("prestamoPrimerMes").value = hoyISO().slice(0, 7);
+      document.getElementById("prestamoReglaDia").value = "fin_mes";
+      document.getElementById("wrapDiaFijoCuota").style.display = "none";
       poblarSelectPersonas("prestamoPersona", null);
       abrirModal("modalPrestamo");
     }
@@ -2296,6 +2877,12 @@
       document.getElementById("prestamoFecha").value = fechaPrestamo(p);
       document.getElementById("prestamoEstado").value = String(p.estado || "activo").toLowerCase();
       document.getElementById("prestamoNota").value = p.nota || "";
+
+      const yaTieneCuotas = state.prestamoCuotas.some(c => c.prestamo_id === id);
+      document.getElementById("bloqueCuotas").style.display = yaTieneCuotas ? "none" : "block";
+      document.getElementById("prestamoUsarCuotas").checked = false;
+      document.getElementById("panelCuotas").style.display = "none";
+      document.getElementById("prestamoPrimerMes").value = hoyISO().slice(0, 7);
       abrirModal("modalPrestamo");
     }
 
@@ -2318,11 +2905,29 @@
         nota
       };
 
-      const { error } = state.editPrestamoId
-        ? await sb.from("prestamos").update(payload).eq("id", state.editPrestamoId)
-        : await sb.from("prestamos").insert([payload]);
+      let targetId = state.editPrestamoId;
+      if (targetId) {
+        const { error } = await sb.from("prestamos").update(payload).eq("id", targetId);
+        if (error) return alerta("Error guardando préstamo: " + error.message, "err");
+      } else {
+        const { data: ins, error } = await sb.from("prestamos").insert([payload]).select("id").single();
+        if (error) return alerta("Error guardando préstamo: " + error.message, "err");
+        targetId = ins?.id;
+      }
 
-      if (error) return alerta("Error guardando préstamo: " + error.message, "err");
+      if (document.getElementById("prestamoUsarCuotas").checked && targetId) {
+        const n = document.getElementById("prestamoNumCuotas").value;
+        const primerMes = document.getElementById("prestamoPrimerMes").value || hoyISO().slice(0, 7);
+        const regla = document.getElementById("prestamoReglaDia").value;
+        const diaFijo = document.getElementById("prestamoDiaFijo").value;
+        const plan = generarPlanCuotas(monto_original, n, primerMes, regla, diaFijo).map(c => ({
+          ...c,
+          prestamo_id: targetId
+        }));
+        const { error: ec } = await sb.from("prestamo_cuotas").insert(plan);
+        if (ec) alerta("Préstamo guardado, pero falló mc.prestamo_cuotas: " + ec.message, "err");
+      }
+
       cerrarModal("modalPrestamo");
       alerta(state.editPrestamoId ? "Préstamo actualizado." : "Préstamo registrado.");
       await cargarTodo();
@@ -2370,17 +2975,19 @@
     async function guardarGeminiKey() {
       const gemini_api_key = document.getElementById("cfgGeminiKey").value.trim();
       const gemini_model = document.getElementById("cfgGeminiModel").value.trim() || "gemini-3.5-flash-lite";
+      const prompt_boletas = document.getElementById("cfgPromptBoletas").value.trim() || null;
       state.geminiKey = gemini_api_key;
       state.geminiModel = gemini_model;
+      state.promptBoletas = prompt_boletas || "";
 
       let res;
       if (state.configRowId) {
         res = await sb.from("configuracion")
-          .update({ gemini_api_key, gemini_model, actualizado_en: new Date().toISOString() })
+          .update({ gemini_api_key, gemini_model, prompt_boletas, actualizado_en: new Date().toISOString() })
           .eq("id", state.configRowId);
       } else {
         res = await sb.from("configuracion")
-          .insert([{ espacio_id: state.espacioId, gemini_api_key, gemini_model }])
+          .insert([{ espacio_id: state.espacioId, gemini_api_key, gemini_model, prompt_boletas }])
           .select("id")
           .single();
         if (!res.error && res.data?.id) state.configRowId = res.data.id;
@@ -2531,18 +3138,20 @@
       try {
         const cats = CATEGORIAS_GASTO.join(" | ");
         const anioActual = (document.getElementById("filtroMes").value || hoyISO()).slice(0, 4);
+        const promptBase = (state.promptBoletas || "").trim() || `Extrae consumos financieros de esta boleta, comprobante o cartola de tarjeta de crédito en Chile en un arreglo JSON puro sin markdown.
+1. Usa EXCLUSIVAMENTE una de estas categorías: ${cats}.
+2. Compras con débito/prepago/efectivo van como tipo "compra" y estado "pagado".
+3. Si hay ítems duplicados, inclúyelos solo una vez.
+4. IGNORA "Monto Cancelado" o "Pago anterior".
+5. Productos de gatos van en "Gasto Michis".`;
+
         const parts = [{
-          text: `Extrae consumos financieros de esta boleta, comprobante o cartola de tarjeta de crédito en Chile en un arreglo JSON puro sin markdown.
+          text: `${promptBase}
+
 Fecha actual de referencia: ${hoyISO()} (año ${anioActual}).
-REGLAS:
-1. Si hay ítems duplicados entre varias imágenes, inclúyelos solo una vez.
-2. IGNORA filas de "Monto Cancelado", "Pago anterior" o abonos de la propia tarjeta (no son ingresos).
-3. Intereses, impuestos, IVA uso internacional y comisiones bancarias son tipo "compra" y categoría "Otros" (nunca "cuenta_fija").
-4. Usa EXCLUSIVAMENTE una de estas categorías: ${cats}.
-5. Si hay cuotas (ej. Cuota 2 de 6), ponlo en el campo "nota".
-6. Si una fecha no muestra el año claramente, usa el año ${anioActual} (no inventes años antiguos).
-Formato:
-[{"tipo":"compra|cuenta_fija|aporte|ingreso_real|financiamiento","concepto":"Nombre limpio","categoria":"Una de la lista","monto":10000,"fecha":"${hoyISO()}","nota":"opcional"}]
+Si una fecha no muestra el año claramente, usa el año ${anioActual}.
+Devuelve EXCLUSIVAMENTE un arreglo JSON puro sin markdown con este formato:
+[{"tipo":"compra|cuenta_fija|aporte|ingreso_real|financiamiento","concepto":"Nombre limpio","categoria":"Una de la lista","monto":10000,"fecha":"${hoyISO()}","estado":"pagado|pendiente","nota":"opcional"}]
 Nota del usuario: "${nota}"`
         }];
         for (const f of files) {
@@ -2559,16 +3168,19 @@ Nota del usuario: "${nota}"`
 
         const raw = (json.candidates?.[0]?.content?.parts?.[0]?.text || "[]").replace(/```json|```/gi, "").trim();
         const parsed = JSON.parse(raw);
-        state.iaDraft = (Array.isArray(parsed) ? parsed : []).map(it => ({
-          ...it,
-          categoria: normalizarCategoria(it.categoria),
-          tipo: ["compra", "cuenta_fija", "aporte", "ingreso_real", "financiamiento"].includes(String(it.tipo || "").toLowerCase()) ? String(it.tipo).toLowerCase() : "compra",
-          estado: "pagado",
-          fecha: it.fecha || hoyISO(),
-          _owner: "mio",
-          _personaId: "",
-          _saved: false
-        }));
+        state.iaDraft = (Array.isArray(parsed) ? parsed : []).map(it => {
+          const esCuotaPrestamo = String(it.nota || "").toUpperCase().includes("PRESTAMO_CUOTA");
+          return {
+            ...it,
+            categoria: normalizarCategoria(it.categoria),
+            tipo: ["compra", "cuenta_fija", "aporte", "ingreso_real", "financiamiento"].includes(String(it.tipo || "").toLowerCase()) ? String(it.tipo).toLowerCase() : "compra",
+            estado: it.estado === "pendiente" ? "pendiente" : "pagado",
+            fecha: it.fecha || hoyISO(),
+            _owner: esCuotaPrestamo ? "debe" : "mio",
+            _personaId: "",
+            _saved: false
+          };
+        });
 
         renderDraftIA();
         status.textContent = `${state.iaDraft.length} ítem(s) detectado(s). Revisa fechas, asigna terceros o descarta con X antes de guardar.`;
