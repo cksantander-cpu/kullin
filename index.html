@@ -819,6 +819,13 @@
       font-size: 0.82rem;
     }
 
+    .split-select {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
     /* ---------- FLOATING AI BTN ---------- */
     .fab-ia {
       position: fixed;
@@ -1446,7 +1453,7 @@
         <h3 id="tituloModalIA">Escanear Boleta / Cartola TC con IA</h3>
         <button class="btn-sm btn-ghost" onclick="cerrarModal('modalIA')">✕</button>
       </div>
-      <p id="descModalIA" class="muted" style="margin-top:0;">Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong>, <strong>partir en 2</strong>, marcar <strong>Michi</strong> o pasar ítems a otra persona directo acá antes de guardar.</p>
+      <p id="descModalIA" class="muted" style="margin-top:0;">Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong>, <strong>partir en 2–8</strong>, marcar <strong>Michi</strong> o pasar ítems a otra persona directo acá antes de guardar.</p>
       <div class="field">
         <label>Imagen(es) o PDF</label>
         <input type="file" id="iaFiles" accept="image/*,application/pdf" multiple />
@@ -3072,7 +3079,7 @@
       alerta("Datos de transferencia guardados en este navegador.");
     }
 
-    /* ---------- MODAL IA (PARTIR EN 2 + ES MICHI v09) ---------- */
+    /* ---------- MODAL IA (PARTIR EN 2–8 + ES MICHI v09) ---------- */
     function abrirModalIA(mode = "general") {
       state.iaMode = mode;
       document.getElementById("iaStatus").textContent = "";
@@ -3083,8 +3090,8 @@
         ? "Escanear Cartola TC con IA"
         : "Escanear Boleta / Cartola TC con IA";
       document.getElementById("descModalIA").innerHTML = mode === "tc"
-        ? `Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong>, <strong>partir en 2</strong>, marcar <strong>Michi</strong> o pasar ítems a otra persona. Lo tuyo se consolida en <strong>1 sola fila</strong> en Movimientos.`
-        : `Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong>, <strong>partir en 2</strong>, marcar <strong>Michi</strong> o pasar ítems a otra persona directo acá antes de guardar.`;
+        ? `Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong>, <strong>partir en 2–8</strong>, marcar <strong>Michi</strong> o pasar ítems a otra persona. Lo tuyo se consolida en <strong>1 sola fila</strong> en Movimientos.`
+        : `Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong>, <strong>partir en 2–8</strong>, marcar <strong>Michi</strong> o pasar ítems a otra persona directo acá antes de guardar.`;
       state.iaDraft = [];
       abrirModal("modalIA");
     }
@@ -3101,34 +3108,30 @@
       renderDraftIA();
     }
 
-    function partirItemIA(idx) {
+    function partirItemEnN(idx, partes = 2) {
       const it = state.iaDraft[idx];
       if (!it || it._saved) return;
+      const n = Math.max(2, Math.min(8, Number(partes || 2)));
       const total = Number(it.monto || 0);
-      if (total < 2) return alerta("El monto es muy bajo para partir en 2.", "err");
+      if (total < n) return alerta(`El monto es muy bajo para partir en ${n}.`, "err");
 
-      const parte1 = Math.floor(total / 2);
-      const parte2 = total - parte1;
       const refMonto = it._refMonto ?? total;
+      const grupoId = it._grupoId || `grp-${Date.now()}`;
+      const base = Math.floor(total / n);
+      const resto = Math.round(total) - base * n;
 
-      const a = {
+      const nuevos = Array.from({ length: n }, (_, k) => ({
         ...it,
-        monto: parte1,
+        monto: k === n - 1 ? base + resto : base,
         _refMonto: refMonto,
-        concepto: `${it.concepto} (1/2)`
-      };
-      const b = {
-        ...it,
-        monto: parte2,
-        _refMonto: refMonto,
-        concepto: `${it.concepto} (2/2)`,
-        categoria: it._esMichi ? it.categoria : "Gasto Michis",
-        _esMichi: !it._esMichi
-      };
+        _grupoId: grupoId,
+        concepto: `${it.concepto} (${k + 1}/${n})`,
+        estado: it.estado || "pendiente"
+      }));
 
-      state.iaDraft.splice(idx, 1, a, b);
+      state.iaDraft.splice(idx, 1, ...nuevos);
       renderDraftIA();
-      alerta(`Ítem partido en ${clp(parte1)} y ${clp(parte2)} (suma ${clp(total)}).`);
+      alerta(`Partido en ${n} tramos (total ${clp(total)}).`);
     }
 
     function cambiarOwnerIA(idx, val) {
@@ -3212,8 +3215,18 @@
               </label>
               <span class="subnote">${it._refMonto ? `Ref: ${clp(it._refMonto)} · ` : ""}${esTercero ? "Se guardará en Préstamos." : "Gasto propio"}</span>
             </div>
-            <div style="display:flex;gap:6px;">
-              ${!it._saved ? `<button class="btn-sm btn-ghost" title="Partir este ítem en 2" onclick="partirItemIA(${i})">Partir en 2</button>` : ""}
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${!it._saved ? `
+                <select class="split-select" aria-label="Partir en N partes" onchange="if(this.value){partirItemEnN(${i}, Number(this.value));this.value='';}">
+                  <option value="">Partir en...</option>
+                  <option value="2">2 partes</option>
+                  <option value="3">3 partes</option>
+                  <option value="4">4 partes</option>
+                  <option value="5">5 partes</option>
+                  <option value="6">6 partes</option>
+                  <option value="8">8 partes</option>
+                </select>
+              ` : ""}
               ${!it._saved ? `<button class="btn-sm btn-danger" title="Descartar" onclick="descartarItemIA(${i})">X</button>` : ""}
               ${state.iaMode !== "tc" ? `<button class="btn-sm ${it._saved ? "btn-ok" : "btn-primary"}" ${it._saved ? "disabled" : ""} onclick="guardarItemIA(${i})">${it._saved ? "Guardado" : "Guardar"}</button>` : ""}
             </div>
@@ -3288,7 +3301,7 @@ Nota del usuario: "${nota}"`
         });
 
         renderDraftIA();
-        status.textContent = `${state.iaDraft.length} ítem(s) detectado(s). Revisa fechas, parte en 2 si aplica, asigna terceros o descarta con X antes de guardar.`;
+        status.textContent = `${state.iaDraft.length} ítem(s) detectado(s). Revisa fechas, parte en 2–8 si aplica, asigna terceros o descarta con X antes de guardar.`;
       } catch (err) {
         status.textContent = "";
         alerta("Error IA: " + err.message, "err");
