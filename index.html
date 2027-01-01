@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kullin · Bóveda Personal (v08)</title>
+  <title>Kullin · Bóveda Personal (v09)</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -843,7 +843,7 @@
     <div class="login-card">
       <img src="logo.png" alt="Kullin" class="login-logo" onerror="this.style.display='none'" />
       <h1>KULLIN</h1>
-      <div class="login-sub">Bóveda Personal · v08</div>
+      <div class="login-sub">Bóveda Personal · v09</div>
 
       <form onsubmit="iniciarSesion(event)">
         <div class="field">
@@ -866,7 +866,7 @@
       <div class="brand">
         <img src="logo.png" alt="Kullin" onerror="this.style.display='none'" />
         <div>
-          <div class="brand-title">KULLIN <span class="ver-pill">v08</span></div>
+          <div class="brand-title">KULLIN <span class="ver-pill">v09</span></div>
           <div class="brand-sub" id="lblEspacioActivo">Casa Temuco</div>
         </div>
       </div>
@@ -875,6 +875,8 @@
         <input type="month" id="filtroMes" onchange="renderTodo()" />
         <button class="btn-sm" onclick="abrirModalIA('general')">+ Escanear con IA</button>
         <button class="btn-sm btn-ghost" onclick="cargarTodo()">Sincronizar</button>
+        <button class="btn-sm btn-ghost" onclick="exportarCsvMes()">CSV (Excel)</button>
+        <button class="btn-sm btn-ghost" onclick="exportarTxtMes()">TXT (Notas)</button>
         <button class="btn-sm btn-ghost" onclick="cerrarSesion()">Salir</button>
       </div>
     </header>
@@ -957,7 +959,7 @@
         </div>
       </section>
 
-      <!-- 2. CATEGORÍAS (NUEVO v08) -->
+      <!-- 2. CATEGORÍAS -->
       <section id="tabCategorias" class="tab-pane">
         <div class="card">
           <div class="card-header">
@@ -1085,7 +1087,7 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Espacio y sesión</h2>
-            <span class="badge badge-copper">esquema mc · v08</span>
+            <span class="badge badge-copper">esquema mc · v09</span>
           </div>
           <div class="grid-2">
             <div class="field">
@@ -1141,7 +1143,7 @@
     <button class="fab-ia" onclick="abrirModalIA('general')">Escanear IA</button>
   </div>
 
-  <!-- MODAL: GASTO (NUEVO / EDITAR + REPARTO EDITABLE) -->
+  <!-- MODAL: GASTO -->
   <div id="modalGasto" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1194,13 +1196,11 @@
         <input type="text" id="gastoNota" placeholder="Detalle extra..." />
       </div>
 
-      <!-- Repartos existentes al editar -->
       <div id="bloqueRepartosEdit" class="split-box" style="display:none;margin-bottom:8px;">
         <div class="subnote" style="margin-bottom:6px;color:var(--copper);font-weight:600;">Repartos guardados en esta cuenta</div>
         <div id="listaRepartosEdit"></div>
       </div>
 
-      <!-- Reparto nuevo (también visible al editar para agregar personas) -->
       <div id="bloqueReparto" class="split-box">
         <label class="split-check">
           <input type="checkbox" id="gastoRepartir" onchange="toggleReparto()" />
@@ -1271,7 +1271,7 @@
     </div>
   </div>
 
-  <!-- MODAL: INGRESO (NUEVO / EDITAR) -->
+  <!-- MODAL: INGRESO -->
   <div id="modalIngreso" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1329,7 +1329,7 @@
     </div>
   </div>
 
-  <!-- MODAL: PRÉSTAMO (NUEVO / EDITAR + CUOTAS) -->
+  <!-- MODAL: PRÉSTAMO -->
   <div id="modalPrestamo" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1368,7 +1368,6 @@
         </div>
       </div>
 
-      <!-- Generador automático de cuotas -->
       <div id="bloqueCuotas" class="split-box">
         <label class="split-check">
           <input type="checkbox" id="prestamoUsarCuotas" onchange="toggleCuotasPrestamo()" />
@@ -1409,7 +1408,7 @@
     </div>
   </div>
 
-  <!-- MODAL: PERSONA (NUEVA / EDITAR) -->
+  <!-- MODAL: PERSONA -->
   <div id="modalPersona" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1447,7 +1446,7 @@
         <h3 id="tituloModalIA">Escanear Boleta / Cartola TC con IA</h3>
         <button class="btn-sm btn-ghost" onclick="cerrarModal('modalIA')">✕</button>
       </div>
-      <p id="descModalIA" class="muted" style="margin-top:0;">Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong> y marcar si alguna compra es de otra persona (<strong>Me lo debe</strong> o <strong>Ya me lo pagó</strong>) directo acá antes de guardar.</p>
+      <p id="descModalIA" class="muted" style="margin-top:0;">Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong>, <strong>partir en 2</strong>, marcar <strong>Michi</strong> o pasar ítems a otra persona directo acá antes de guardar.</p>
       <div class="field">
         <label>Imagen(es) o PDF</label>
         <input type="file" id="iaFiles" accept="image/*,application/pdf" multiple />
@@ -1468,7 +1467,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v08";
+    const APP_VERSION = "v09";
     const SUPABASE_URL = "https://tnfalnmqbiotppnkjssf.supabase.co";
     const SUPABASE_KEY = "sb_publishable_KfCRY6GKnj9CIrPqt3kaMQ_DR3sfVBB";
     const TC_MARKER = "[[TC_DETALLE]]";
@@ -1645,6 +1644,71 @@
       btn.classList.add("active");
       state.catFiltroMichi = btn.dataset.michi;
       renderCategorias();
+    }
+
+    /* ---------- EXPORTACIÓN CSV / TXT (v09) ---------- */
+    function descargarArchivo(nombre, contenido, mime) {
+      const blob = new Blob([contenido], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nombre;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportarCsvMes() {
+      const mes = document.getElementById("filtroMes").value || hoyISO().slice(0, 7);
+      const headers = ["Periodo","Fecha","Origen","Tipo","Concepto","Comercio","Categoria","Estado","Es_Michi","Monto_CLP","Nota"];
+      const filas = [];
+
+      state.ingresos
+        .filter(i => enMes(fechaIngreso(i), mes) || String(i.periodo_mes || "").trim() === mes)
+        .forEach(i => filas.push([mes, fechaIngreso(i), "ingreso", i.tipo || "ingreso_real", i.concepto || "", "", i.frecuencia || "", i.estado || "", "NO", Number(i.monto_esperado || 0), i.nota || ""]));
+
+      state.gastos
+        .filter(g => enMes(fechaGasto(g), mes) || String(g.periodo_mes || "").trim() === mes)
+        .forEach(g => {
+          const notaLimpia = parseNotaTC(g.nota) ? `TC (${parseNotaTC(g.nota).length} ítems)` : (g.nota || "");
+          filas.push([mes, fechaGasto(g), "gasto", g.tipo || "compra", g.concepto || "", g.comercio || "", g.categoria || "Otros", g.estado || "", g.es_michi ? "SI" : "NO", Number(g.monto_total || 0), notaLimpia]);
+        });
+
+      const csv = [headers, ...filas]
+        .map(r => r.map(v => `"${String(v ?? "").replaceAll('"', '""')}"`).join(";"))
+        .join("\r\n");
+
+      descargarArchivo(`kullin-${mes}.csv`, "\uFEFF" + csv, "text/csv;charset=utf-8;");
+      alerta(`Exportado CSV de ${mes} (${filas.length} filas).`);
+    }
+
+    function exportarTxtMes() {
+      const mes = document.getElementById("filtroMes").value || hoyISO().slice(0, 7);
+      const esp = document.getElementById("lblEspacioActivo").textContent || "Kullin";
+      const ings = state.ingresos.filter(i => enMes(fechaIngreso(i), mes) || String(i.periodo_mes || "").trim() === mes);
+      const gsts = state.gastos.filter(g => enMes(fechaGasto(g), mes) || String(g.periodo_mes || "").trim() === mes);
+
+      const totIng = ings.filter(i => i.estado === "recibido").reduce((a, x) => a + Number(x.monto_esperado || 0), 0);
+      const totGst = gsts.filter(g => g.estado === "pagado").reduce((a, x) => a + Number(x.monto_total || 0), 0);
+
+      const lines = [
+        `KULLIN v09 · ${esp} · ${mes}`,
+        `Ingresos recibidos: ${clp(totIng)}`,
+        `Gastos pagados:     ${clp(totGst)}`,
+        `Balance real:       ${clp(totIng - totGst)}`,
+        "----------------------------------------",
+        "INGRESOS:",
+        ...ings.map(i => `  ${fechaIngreso(i)} | ${i.estado} | ${i.concepto} | ${clp(i.monto_esperado)}`),
+        "----------------------------------------",
+        "GASTOS:",
+        ...gsts.map(g => {
+          const tc = parseNotaTC(g.nota);
+          const extra = tc ? ` [TC ${tc.length} ítems]` : (g.es_michi ? " [MICHI]" : "");
+          return `  ${fechaGasto(g)} | ${g.estado} | ${g.categoria || "-"} | ${g.concepto} | ${clp(g.monto_total)}${extra}`;
+        })
+      ];
+
+      descargarArchivo(`kullin-${mes}.txt`, lines.join("\r\n"), "text/plain;charset=utf-8;");
+      alerta(`Exportado TXT de ${mes}.`);
     }
 
     /* ---------- UNDO / ROLLBACK ---------- */
@@ -2040,7 +2104,7 @@
       alerta(`Resumen de ${nombre} copiado.`);
     }
 
-    /* ---------- RENDER: CATEGORÍAS (ACORDEÓN v08) ---------- */
+    /* ---------- RENDER: CATEGORÍAS ---------- */
     function construirDetalleCategorias(mes) {
       const items = [];
       const gastosMes = state.gastos.filter(g => enMes(fechaGasto(g), mes) || String(g.periodo_mes || "").trim() === mes);
@@ -2055,7 +2119,7 @@
               concepto: it.concepto || g.concepto || "-",
               sub: it.nota ? `${it.nota} · TC` : (g.concepto || "Tarjeta de Crédito"),
               categoria: cat,
-              es_michi: cat === "Gasto Michis",
+              es_michi: Boolean(it.es_michi) || cat === "Gasto Michis",
               origen: "tc",
               monto: Number(it.monto || 0)
             });
@@ -2331,7 +2395,7 @@
                       <tr>
                         <td class="muted">${esc(it.fecha || "-")}</td>
                         <td>
-                          <div>${esc(it.concepto || "-")}</div>
+                          <div>${esc(it.concepto || "-")} ${it.es_michi ? '<span class="badge badge-amber">Michi</span>' : ''}</div>
                           ${it.nota ? `<div class="subnote">${esc(it.nota)}</div>` : ""}
                         </td>
                         <td class="muted">${esc(normalizarCategoria(it.categoria))}</td>
@@ -2383,7 +2447,7 @@
       const nota = document.getElementById("tcItemNota").value.trim();
       if (!concepto || isNaN(monto)) return alerta("Completa concepto y monto.", "err");
 
-      items[idx] = { concepto, monto, fecha, categoria, nota };
+      items[idx] = { concepto, monto, fecha, categoria, nota, es_michi: Boolean(items[idx].es_michi) || categoria === "Gasto Michis" };
       const nuevoTotal = items.reduce((a, x) => a + Number(x.monto || 0), 0);
       const nuevaNota = `Resumen consolidado (${items.length} ítems) ${TC_MARKER}${JSON.stringify(items)}`;
 
@@ -2521,7 +2585,7 @@
       }).join("");
     }
 
-    /* ---------- MODAL GASTO + REPARTO EDITABLE / MANUAL ---------- */
+    /* ---------- MODAL GASTO + REPARTO ---------- */
     function getModoReparto() {
       return document.querySelector('input[name="modoReparto"]:checked')?.value || "igual";
     }
@@ -2815,7 +2879,7 @@
       await cargarTodo();
     }
 
-    /* ---------- MODAL PRÉSTAMO + GENERADOR CUOTAS ---------- */
+    /* ---------- MODAL PRÉSTAMO + CUOTAS ---------- */
     function poblarSelectPersonas(targetId, selId) {
       document.getElementById(targetId).innerHTML = state.personas
         .filter(p => p.activo !== false || p.id === selId)
@@ -3008,7 +3072,7 @@
       alerta("Datos de transferencia guardados en este navegador.");
     }
 
-    /* ---------- MODAL IA ---------- */
+    /* ---------- MODAL IA (PARTIR EN 2 + ES MICHI v09) ---------- */
     function abrirModalIA(mode = "general") {
       state.iaMode = mode;
       document.getElementById("iaStatus").textContent = "";
@@ -3019,8 +3083,8 @@
         ? "Escanear Cartola TC con IA"
         : "Escanear Boleta / Cartola TC con IA";
       document.getElementById("descModalIA").innerHTML = mode === "tc"
-        ? `Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong> o pasar ítems a otra persona (<strong>Me lo debe</strong> / <strong>Ya me lo pagó</strong>). Lo tuyo se consolida en <strong>1 sola fila</strong> en Movimientos.`
-        : `Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong> o pasar ítems a otra persona (<strong>Me lo debe</strong> / <strong>Ya me lo pagó</strong>) directo acá antes de guardar.`;
+        ? `Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong>, <strong>partir en 2</strong>, marcar <strong>Michi</strong> o pasar ítems a otra persona. Lo tuyo se consolida en <strong>1 sola fila</strong> en Movimientos.`
+        : `Puedes editar <strong>fecha</strong>, <strong>monto</strong>, <strong>categoría</strong>, <strong>partir en 2</strong>, marcar <strong>Michi</strong> o pasar ítems a otra persona directo acá antes de guardar.`;
       state.iaDraft = [];
       abrirModal("modalIA");
     }
@@ -3035,6 +3099,36 @@
     function descartarItemIA(idx) {
       state.iaDraft.splice(idx, 1);
       renderDraftIA();
+    }
+
+    function partirItemIA(idx) {
+      const it = state.iaDraft[idx];
+      if (!it || it._saved) return;
+      const total = Number(it.monto || 0);
+      if (total < 2) return alerta("El monto es muy bajo para partir en 2.", "err");
+
+      const parte1 = Math.floor(total / 2);
+      const parte2 = total - parte1;
+      const refMonto = it._refMonto ?? total;
+
+      const a = {
+        ...it,
+        monto: parte1,
+        _refMonto: refMonto,
+        concepto: `${it.concepto} (1/2)`
+      };
+      const b = {
+        ...it,
+        monto: parte2,
+        _refMonto: refMonto,
+        concepto: `${it.concepto} (2/2)`,
+        categoria: it._esMichi ? it.categoria : "Gasto Michis",
+        _esMichi: !it._esMichi
+      };
+
+      state.iaDraft.splice(idx, 1, a, b);
+      renderDraftIA();
+      alerta(`Ítem partido en ${clp(parte1)} y ${clp(parte2)} (suma ${clp(total)}).`);
     }
 
     function cambiarOwnerIA(idx, val) {
@@ -3075,6 +3169,7 @@
       cont.innerHTML = state.iaDraft.map((it, i) => {
         const owner = it._owner || "mio";
         const esTercero = owner !== "mio";
+        const esMichi = Boolean(it._esMichi);
         return `
         <div class="ia-item ${it._saved ? "saved" : (esTercero ? "third-party" : "")}">
           <div class="grid-compact" style="margin-bottom:6px;">
@@ -3109,9 +3204,16 @@
               : `<input type="text" value="${esc(it.nota || "")}" placeholder="Nota / cuota..." ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}].nota=this.value" />`
             }
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <span class="subnote">${esTercero ? "Se guardará en Préstamos (no suma a tus gastos propios)." : (it.nota ? esc(it.nota) : "Gasto propio")}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <label class="split-check subnote">
+                <input type="checkbox" ${esMichi ? "checked" : ""} ${it._saved ? "disabled" : ""} onchange="state.iaDraft[${i}]._esMichi=this.checked;if(this.checked)state.iaDraft[${i}].categoria='Gasto Michis';renderDraftIA();" />
+                Es Michi
+              </label>
+              <span class="subnote">${it._refMonto ? `Ref: ${clp(it._refMonto)} · ` : ""}${esTercero ? "Se guardará en Préstamos." : "Gasto propio"}</span>
+            </div>
             <div style="display:flex;gap:6px;">
+              ${!it._saved ? `<button class="btn-sm btn-ghost" title="Partir este ítem en 2" onclick="partirItemIA(${i})">Partir en 2</button>` : ""}
               ${!it._saved ? `<button class="btn-sm btn-danger" title="Descartar" onclick="descartarItemIA(${i})">X</button>` : ""}
               ${state.iaMode !== "tc" ? `<button class="btn-sm ${it._saved ? "btn-ok" : "btn-primary"}" ${it._saved ? "disabled" : ""} onclick="guardarItemIA(${i})">${it._saved ? "Guardado" : "Guardar"}</button>` : ""}
             </div>
@@ -3169,21 +3271,24 @@ Nota del usuario: "${nota}"`
         const raw = (json.candidates?.[0]?.content?.parts?.[0]?.text || "[]").replace(/```json|```/gi, "").trim();
         const parsed = JSON.parse(raw);
         state.iaDraft = (Array.isArray(parsed) ? parsed : []).map(it => {
+          const catNorm = normalizarCategoria(it.categoria);
           const esCuotaPrestamo = String(it.nota || "").toUpperCase().includes("PRESTAMO_CUOTA");
           return {
             ...it,
-            categoria: normalizarCategoria(it.categoria),
+            categoria: catNorm,
             tipo: ["compra", "cuenta_fija", "aporte", "ingreso_real", "financiamiento"].includes(String(it.tipo || "").toLowerCase()) ? String(it.tipo).toLowerCase() : "compra",
             estado: it.estado === "pendiente" ? "pendiente" : "pagado",
             fecha: it.fecha || hoyISO(),
             _owner: esCuotaPrestamo ? "debe" : "mio",
             _personaId: "",
+            _esMichi: catNorm === "Gasto Michis",
+            _refMonto: Number(it.monto || 0),
             _saved: false
           };
         });
 
         renderDraftIA();
-        status.textContent = `${state.iaDraft.length} ítem(s) detectado(s). Revisa fechas, asigna terceros o descarta con X antes de guardar.`;
+        status.textContent = `${state.iaDraft.length} ítem(s) detectado(s). Revisa fechas, parte en 2 si aplica, asigna terceros o descarta con X antes de guardar.`;
       } catch (err) {
         status.textContent = "";
         alerta("Error IA: " + err.message, "err");
@@ -3210,7 +3315,8 @@ Nota del usuario: "${nota}"`
         const fecha = mios[0]?.fecha || hoyISO();
         const detalleLimpio = mios.map(it => ({
           concepto: it.concepto,
-          categoria: normalizarCategoria(it.categoria),
+          categoria: it._esMichi ? "Gasto Michis" : normalizarCategoria(it.categoria),
+          es_michi: Boolean(it._esMichi) || normalizarCategoria(it.categoria) === "Gasto Michis",
           monto: Number(it.monto || 0),
           fecha: it.fecha || fecha,
           nota: it.nota || ""
@@ -3299,6 +3405,7 @@ Nota del usuario: "${nota}"`
 
       const t = String(it.tipo || "").toLowerCase();
       const esIngreso = t.includes("ingreso") || t === "financiamiento";
+      const catFinal = it._esMichi ? "Gasto Michis" : normalizarCategoria(it.categoria);
 
       const payload = esIngreso
         ? {
@@ -3317,9 +3424,9 @@ Nota del usuario: "${nota}"`
             periodo_mes,
             tipo: ["cuenta_fija", "compra", "aporte"].includes(t) ? t : "compra",
             concepto: it.concepto,
-            categoria: normalizarCategoria(it.categoria),
+            categoria: catFinal,
             monto_total: Number(it.monto),
-            es_michi: normalizarCategoria(it.categoria) === "Gasto Michis",
+            es_michi: Boolean(it._esMichi) || catFinal === "Gasto Michis",
             fecha,
             estado: it.estado === "pendiente" ? "pendiente" : "pagado",
             nota: it.nota || null
