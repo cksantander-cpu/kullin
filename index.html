@@ -937,7 +937,10 @@
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">Deudores activos</h2>
+            <div>
+              <h2 class="card-title">Deudores activos</h2>
+              <div class="subnote">Solo muestra compromisos cuyo mes de vencimiento o entrega coincide con el mes seleccionado.</div>
+            </div>
             <span class="badge badge-amber" id="badgeDeudores">0 pendientes</span>
           </div>
           <div id="listaDeudores"></div>
@@ -1931,9 +1934,11 @@
       renderPersonas();
     }
 
-    /* ---------- RENDER: RESUMEN ---------- */
+    /* ---------- RENDER: RESUMEN (FILTRO ESTRICTO POR MES DE COMPROMISO) ---------- */
     function renderResumen() {
-      const mes = document.getElementById("filtroMes").value;
+      const mes = document.getElementById("filtroMes").value || hoyISO().slice(0, 7);
+      const esDelMes = (f) => Boolean(f) && String(f).slice(0, 7) === mes;
+
       const ingresosMes = state.ingresos.filter(i => enMes(fechaIngreso(i), mes) || String(i.periodo_mes || "").trim() === mes);
       const gastosMes = state.gastos.filter(g => enMes(fechaGasto(g), mes) || String(g.periodo_mes || "").trim() === mes);
 
@@ -1955,17 +1960,19 @@
       state.prestamos.forEach(p => {
         const cuotas = state.prestamoCuotas.filter(c => c.prestamo_id === p.id);
         if (cuotas.length > 0) {
-          cuotas.filter(c => c.estado !== "pagado").forEach(c => {
-            totalItemsCobro++;
-            addDeuda(p.persona_id, {
-              tabla: "prestamo_cuotas",
-              id: c.id,
-              prestamoId: p.id,
-              label: `Cuota ${c.numero_cuota}/${c.total_cuotas} · ${p.concepto || "Préstamo"} (vence ${c.fecha_vencimiento})`,
-              monto: Number(c.monto_cuota || 0)
+          cuotas
+            .filter(c => c.estado !== "pagado" && esDelMes(c.fecha_vencimiento))
+            .forEach(c => {
+              totalItemsCobro++;
+              addDeuda(p.persona_id, {
+                tabla: "prestamo_cuotas",
+                id: c.id,
+                prestamoId: p.id,
+                label: `Cuota ${c.numero_cuota}/${c.total_cuotas} · ${p.concepto || "Préstamo"} (vence ${c.fecha_vencimiento})`,
+                monto: Number(c.monto_cuota || 0)
+              });
             });
-          });
-        } else if (String(p.estado || "activo").toLowerCase() === "activo") {
+        } else if (String(p.estado || "activo").toLowerCase() === "activo" && esDelMes(fechaPrestamo(p))) {
           totalItemsCobro++;
           addDeuda(p.persona_id, {
             tabla: "prestamos",
@@ -1976,16 +1983,19 @@
         }
       });
 
-      state.repartos.filter(r => String(r.estado || "pendiente").toLowerCase() === "pendiente").forEach(r => {
-        const g = state.gastos.find(x => x.id === r.gasto_id);
-        totalItemsCobro++;
-        addDeuda(r.persona_id, {
-          tabla: "gasto_repartos",
-          id: r.id,
-          label: `Cuenta: ${g?.concepto || "Gasto compartido"}`,
-          monto: Number(r.monto_asignado || 0)
+      state.repartos
+        .filter(r => String(r.estado || "pendiente").toLowerCase() === "pendiente")
+        .forEach(r => {
+          const g = state.gastos.find(x => x.id === r.gasto_id);
+          if (!g || !esDelMes(fechaGasto(g))) return;
+          totalItemsCobro++;
+          addDeuda(r.persona_id, {
+            tabla: "gasto_repartos",
+            id: r.id,
+            label: `Cuenta: ${g?.concepto || "Gasto compartido"}`,
+            monto: Number(r.monto_asignado || 0)
+          });
         });
-      });
 
       const totalCobrar = Array.from(porPersona.values()).reduce((a, d) => a + d.total, 0);
 
@@ -1999,12 +2009,12 @@
       kpiBal.className = "kpi-value " + (balanceReal >= 0 ? "text-green" : "text-red");
 
       document.getElementById("kpiPorCobrar").textContent = clp(totalCobrar);
-      document.getElementById("kpiPorCobrarSub").textContent = `${totalItemsCobro} ítem(s) pendiente(s)`;
+      document.getElementById("kpiPorCobrarSub").textContent = `${totalItemsCobro} ítem(s) en ${mes}`;
       document.getElementById("badgeDeudores").textContent = `${totalItemsCobro} pendiente(s)`;
 
       const cont = document.getElementById("listaDeudores");
       if (totalItemsCobro === 0) {
-        cont.innerHTML = `<div class="empty-state">Nadie te debe plata hoy. Todo al día.</div>`;
+        cont.innerHTML = `<div class="empty-state">Sin cobros programados para ${esc(mes)}.</div>`;
       } else {
         cont.innerHTML = Array.from(porPersona.values()).map(d => {
           const waText = d.items.map(it => `${it.label} (${clp(it.monto)})`).join("\n- ");
@@ -3079,7 +3089,7 @@
       alerta("Datos de transferencia guardados en este navegador.");
     }
 
-    /* ---------- MODAL IA (PARTIR EN 2–8 + ES MICHI v09) ---------- */
+    /* ---------- MODAL IA (PARTIR EN 2–8 + _grupoId + ES MICHI v09) ---------- */
     function abrirModalIA(mode = "general") {
       state.iaMode = mode;
       document.getElementById("iaStatus").textContent = "";
