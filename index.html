@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kullin · Bóveda Personal (v09)</title>
+  <title>Kullin · Bóveda Personal (v10)</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -850,7 +850,7 @@
     <div class="login-card">
       <img src="logo.png" alt="Kullin" class="login-logo" onerror="this.style.display='none'" />
       <h1>KULLIN</h1>
-      <div class="login-sub">Bóveda Personal · v09</div>
+      <div class="login-sub">Bóveda Personal · v10</div>
 
       <form onsubmit="iniciarSesion(event)">
         <div class="field">
@@ -873,7 +873,7 @@
       <div class="brand">
         <img src="logo.png" alt="Kullin" onerror="this.style.display='none'" />
         <div>
-          <div class="brand-title">KULLIN <span class="ver-pill">v09</span></div>
+          <div class="brand-title">KULLIN <span class="ver-pill">v10</span></div>
           <div class="brand-sub" id="lblEspacioActivo">Casa Temuco</div>
         </div>
       </div>
@@ -926,7 +926,7 @@
           <div class="kpi">
             <div class="kpi-label">Balance real</div>
             <div class="kpi-value text-copper" id="kpiBalance">$0</div>
-            <div class="kpi-sub" id="kpiCajaSub">Recibido − Pagado</div>
+            <div class="kpi-sub" id="kpiCajaSub">Caja real BD</div>
           </div>
           <div class="kpi">
             <div class="kpi-label">Por cobrar</div>
@@ -939,7 +939,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Deudores activos</h2>
-              <div class="subnote">Solo muestra compromisos cuyo mes de vencimiento o entrega coincide con el mes seleccionado.</div>
+              <div class="subnote">Muestra compromisos pendientes vencidos o del mes seleccionado (no se borran al cambiar de mes).</div>
             </div>
             <span class="badge badge-amber" id="badgeDeudores">0 pendientes</span>
           </div>
@@ -1097,7 +1097,7 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Espacio y sesión</h2>
-            <span class="badge badge-copper">esquema mc · v09</span>
+            <span class="badge badge-copper">esquema mc · v10</span>
           </div>
           <div class="grid-2">
             <div class="field">
@@ -1477,7 +1477,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v09";
+    const APP_VERSION = "v10";
     const SUPABASE_URL = "https://tnfalnmqbiotppnkjssf.supabase.co";
     const SUPABASE_KEY = "sb_publishable_KfCRY6GKnj9CIrPqt3kaMQ_DR3sfVBB";
     const TC_MARKER = "[[TC_DETALLE]]";
@@ -1522,6 +1522,7 @@
       prestamoCuotas: [],
       repartos: [],
       comprasPorCategoria: [],
+      cajaReal: null,
       configRowId: null,
       geminiKey: "",
       geminiModel: "gemini-3.5-flash-lite",
@@ -1656,7 +1657,7 @@
       renderCategorias();
     }
 
-    /* ---------- EXPORTACIÓN CSV / TXT (v09) ---------- */
+    /* ---------- EXPORTACIÓN CSV / TXT (v10) ---------- */
     function descargarArchivo(nombre, contenido, mime) {
       const blob = new Blob([contenido], { type: mime });
       const url = URL.createObjectURL(blob);
@@ -1699,12 +1700,13 @@
 
       const totIng = ings.filter(i => i.estado === "recibido").reduce((a, x) => a + Number(x.monto_esperado || 0), 0);
       const totGst = gsts.filter(g => g.estado === "pagado").reduce((a, x) => a + Number(x.monto_total || 0), 0);
+      const cajaReal = state.cajaReal ? Number(state.cajaReal.caja_real_hoy ?? 0) : (totIng - totGst);
 
       const lines = [
-        `KULLIN v09 · ${esp} · ${mes}`,
+        `KULLIN v10 · ${esp} · ${mes}`,
         `Ingresos recibidos: ${clp(totIng)}`,
         `Gastos pagados:     ${clp(totGst)}`,
-        `Balance real:       ${clp(totIng - totGst)}`,
+        `Balance real (BD):  ${clp(cajaReal)}`,
         "----------------------------------------",
         "INGRESOS:",
         ...ings.map(i => `  ${fechaIngreso(i)} | ${i.estado} | ${i.concepto} | ${clp(i.monto_esperado)}`),
@@ -1846,7 +1848,7 @@
       const espActivo = state.espacios.find(e => e.id === state.espacioId);
       document.getElementById("lblEspacioActivo").textContent = espActivo?.nombre || "Sin espacio";
 
-      const [rPer, rGas, rItems, rIng, rPre, rCuo, rCfg, rRep, rCatV] = await Promise.all([
+      const [rPer, rGas, rItems, rIng, rPre, rCuo, rCfg, rRep, rCatV, rCaja] = await Promise.all([
         sb.from("personas").select("*").eq("espacio_id", state.espacioId).order("creado_en", { ascending: true }),
         sb.from("gastos").select("*").eq("espacio_id", state.espacioId).order("fecha", { ascending: false }),
         sb.from("gasto_items").select("*"),
@@ -1855,7 +1857,8 @@
         sb.from("prestamo_cuotas").select("*").order("numero_cuota", { ascending: true }),
         sb.from("configuracion").select("*").eq("espacio_id", state.espacioId).limit(1),
         sb.from("gasto_repartos").select("*"),
-        sb.from("v_compras_por_categoria").select("*").eq("espacio_id", state.espacioId)
+        sb.from("v_compras_por_categoria").select("*").eq("espacio_id", state.espacioId),
+        sb.from("v_caja_real").select("*").eq("espacio_id", state.espacioId).maybeSingle()
       ]);
 
       if (rPer.error) alerta("personas: " + rPer.error.message, "err");
@@ -1877,6 +1880,7 @@
       const prestamosIds = new Set(state.prestamos.map(p => p.id));
       state.prestamoCuotas = rCuo.error ? [] : (rCuo.data || []).filter(c => prestamosIds.has(c.prestamo_id));
       state.comprasPorCategoria = rCatV.error ? [] : (rCatV.data || []);
+      state.cajaReal = rCaja.error ? null : (rCaja.data || null);
 
       if (!rCfg.error && rCfg.data && rCfg.data.length > 0) {
         state.configRowId = rCfg.data[0].id;
@@ -1934,10 +1938,10 @@
       renderPersonas();
     }
 
-    /* ---------- RENDER: RESUMEN (FILTRO ESTRICTO POR MES DE COMPROMISO) ---------- */
+    /* ---------- RENDER: RESUMEN (v10: BALANCE DESDE BD + ARRASTRE DE DEUDORES) ---------- */
     function renderResumen() {
       const mes = document.getElementById("filtroMes").value || hoyISO().slice(0, 7);
-      const esDelMes = (f) => Boolean(f) && String(f).slice(0, 7) === mes;
+      const hastaMes = (f) => !f || String(f).slice(0, 7) <= mes;
 
       const ingresosMes = state.ingresos.filter(i => enMes(fechaIngreso(i), mes) || String(i.periodo_mes || "").trim() === mes);
       const gastosMes = state.gastos.filter(g => enMes(fechaGasto(g), mes) || String(g.periodo_mes || "").trim() === mes);
@@ -1946,7 +1950,10 @@
       const ingPendiente = ingresosMes.filter(i => i.estado !== "recibido").reduce((a, x) => a + Number(x.monto_esperado || 0), 0);
       const gasPagado = gastosMes.filter(g => g.estado === "pagado").reduce((a, x) => a + Number(x.monto_total || 0), 0);
       const gasPendiente = gastosMes.filter(g => g.estado !== "pagado").reduce((a, x) => a + Number(x.monto_total || 0), 0);
-      const balanceReal = ingRecibido - gasPagado;
+
+      // v10: leer Balance Real directo desde mc.v_caja_real (incluye abonos de préstamos)
+      const tieneCajaBD = state.cajaReal !== null && state.cajaReal !== undefined && state.cajaReal.caja_real_hoy !== undefined;
+      const balanceReal = tieneCajaBD ? Number(state.cajaReal.caja_real_hoy) : (ingRecibido - gasPagado);
 
       const porPersona = new Map();
       const addDeuda = (personaId, entry) => {
@@ -1961,7 +1968,7 @@
         const cuotas = state.prestamoCuotas.filter(c => c.prestamo_id === p.id);
         if (cuotas.length > 0) {
           cuotas
-            .filter(c => c.estado !== "pagado" && esDelMes(c.fecha_vencimiento))
+            .filter(c => c.estado !== "pagado" && hastaMes(c.fecha_vencimiento))
             .forEach(c => {
               totalItemsCobro++;
               addDeuda(p.persona_id, {
@@ -1972,12 +1979,12 @@
                 monto: Number(c.monto_cuota || 0)
               });
             });
-        } else if (String(p.estado || "activo").toLowerCase() === "activo" && esDelMes(fechaPrestamo(p))) {
+        } else if (String(p.estado || "activo").toLowerCase() === "activo" && hastaMes(fechaPrestamo(p))) {
           totalItemsCobro++;
           addDeuda(p.persona_id, {
             tabla: "prestamos",
             id: p.id,
-            label: `Préstamo: ${p.concepto || "-"}`,
+            label: `Préstamo: ${p.concepto || "-"} (${fechaPrestamo(p)})`,
             monto: Number(p.monto_original || 0)
           });
         }
@@ -1987,12 +1994,12 @@
         .filter(r => String(r.estado || "pendiente").toLowerCase() === "pendiente")
         .forEach(r => {
           const g = state.gastos.find(x => x.id === r.gasto_id);
-          if (!g || !esDelMes(fechaGasto(g))) return;
+          if (!g || !hastaMes(fechaGasto(g))) return;
           totalItemsCobro++;
           addDeuda(r.persona_id, {
             tabla: "gasto_repartos",
             id: r.id,
-            label: `Cuenta: ${g?.concepto || "Gasto compartido"}`,
+            label: `Cuenta: ${g?.concepto || "Gasto compartido"} (${fechaGasto(g)})`,
             monto: Number(r.monto_asignado || 0)
           });
         });
@@ -2007,14 +2014,17 @@
       const kpiBal = document.getElementById("kpiBalance");
       kpiBal.textContent = clp(balanceReal);
       kpiBal.className = "kpi-value " + (balanceReal >= 0 ? "text-green" : "text-red");
+      document.getElementById("kpiCajaSub").textContent = tieneCajaBD
+        ? `Caja BD: ${clp(state.cajaReal.total_entradas)} − ${clp(state.cajaReal.total_salidas)}`
+        : "Recibido − Pagado (respaldo)";
 
       document.getElementById("kpiPorCobrar").textContent = clp(totalCobrar);
-      document.getElementById("kpiPorCobrarSub").textContent = `${totalItemsCobro} ítem(s) en ${mes}`;
+      document.getElementById("kpiPorCobrarSub").textContent = `${totalItemsCobro} ítem(s) hasta ${mes}`;
       document.getElementById("badgeDeudores").textContent = `${totalItemsCobro} pendiente(s)`;
 
       const cont = document.getElementById("listaDeudores");
       if (totalItemsCobro === 0) {
-        cont.innerHTML = `<div class="empty-state">Sin cobros programados para ${esc(mes)}.</div>`;
+        cont.innerHTML = `<div class="empty-state">Sin cobros pendientes hasta ${esc(mes)}.</div>`;
       } else {
         cont.innerHTML = Array.from(porPersona.values()).map(d => {
           const waText = d.items.map(it => `${it.label} (${clp(it.monto)})`).join("\n- ");
@@ -3089,7 +3099,7 @@
       alerta("Datos de transferencia guardados en este navegador.");
     }
 
-    /* ---------- MODAL IA (PARTIR EN 2–8 + _grupoId + ES MICHI v09) ---------- */
+    /* ---------- MODAL IA (PARTIR EN 2–8 + _grupoId + ES MICHI v10) ---------- */
     function abrirModalIA(mode = "general") {
       state.iaMode = mode;
       document.getElementById("iaStatus").textContent = "";
